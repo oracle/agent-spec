@@ -18,6 +18,8 @@ These types round-trip correctly between JSON/YAML and TypeScript objects:
 
 `tests/repo-fixtures.test.ts` is the CI contract: a curated list of 61 configs known to round-trip with the current SDK. Not every example or historical config file in the repo is covered here. Files using types outside the list above (e.g. `howto_swarm`, `howto_a2aagent`) are not yet supported.
 
+The TypeScript deserializer rejects Agent Spec 26.4.0 memory attachments and non-empty tool input bindings.
+
 ## Installation
 
 This package is not published to npm. Install from source:

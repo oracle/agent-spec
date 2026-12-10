@@ -10,9 +10,10 @@ from pyagentspec.agent import Agent
 from pyagentspec.llms.openaicompatibleconfig import OpenAIAPIType
 from pyagentspec.llms.vllmconfig import VllmConfig
 from pyagentspec.mcp.clienttransport import SSETransport
-from pyagentspec.mcp.tools import MCPTool
+from pyagentspec.mcp.tools import MCPTool, MCPToolBox
+from pyagentspec.property import StringProperty
 from pyagentspec.serialization import AgentSpecDeserializer, AgentSpecSerializer
-from pyagentspec.tools import BuiltinTool, ClientTool, RemoteTool, ServerTool, Tool
+from pyagentspec.tools import BuiltinTool, ClientTool, RemoteTool, ServerTool, Tool, ToolFromToolBox
 from pyagentspec.versioning import AgentSpecVersionEnum
 
 from ..conftest import read_agentspec_config_file
@@ -214,3 +215,67 @@ def test_remote_tool_url_allow_list_is_omitted_from_older_supported_versions_whe
     assert dumped["agentspec_version"] == AgentSpecVersionEnum.v25_4_1.value
     assert "url_allow_list" not in dumped
     assert loaded.url_allow_list is None
+
+
+@pytest.fixture
+def tool_from_toolbox() -> ToolFromToolBox:
+    toolbox = MCPToolBox(
+        name="search tools",
+        client_transport=SSETransport(name="search transport", url="https://example.invalid/sse"),
+        tool_filter=["search"],
+    )
+    tool = ToolFromToolBox(
+        name="lookup",
+        toolbox=toolbox,
+        tool_name="search",
+        inputs=[StringProperty(title="query")],
+        outputs=[StringProperty(title="result")],
+    )
+    return tool
+
+
+def test_tool_from_toolbox_round_trip(tool_from_toolbox: ToolFromToolBox) -> None:
+    serializer = AgentSpecSerializer()
+    serialized = serializer.to_yaml(tool_from_toolbox)
+    loaded = AgentSpecDeserializer().from_yaml(serialized)
+    assert isinstance(loaded, ToolFromToolBox)
+    assert loaded.name == "lookup"
+    assert loaded.tool_name == "search"
+    assert loaded.inputs == [StringProperty(title="query")]
+    assert loaded.outputs == [StringProperty(title="result")]
+    assert isinstance(loaded.toolbox, MCPToolBox)
+    assert loaded.toolbox.tool_filter == ["search"]
+    assert serializer.to_yaml(loaded) == serialized
+
+
+@pytest.mark.parametrize("missing_field", ["inputs", "outputs"])
+def test_tool_from_toolbox_requires_inputs_and_outputs_when_signature_is_unknown(
+    tool_from_toolbox: ToolFromToolBox, missing_field: str
+) -> None:
+    signature = {"inputs": tool_from_toolbox.inputs, "outputs": tool_from_toolbox.outputs}
+    del signature[missing_field]
+    with pytest.raises(ValueError, match=rf"Provide {missing_field} for toolbox tool 'search'"):
+        ToolFromToolBox(
+            name="lookup", toolbox=tool_from_toolbox.toolbox, tool_name="search", **signature
+        )
+
+
+def test_serializing_tool_from_toolbox_with_unsupported_version_raises(
+    tool_from_toolbox: ToolFromToolBox,
+) -> None:
+    assert tool_from_toolbox.min_agentspec_version == AgentSpecVersionEnum.v26_4_0
+    with pytest.raises(ValueError, match="Invalid agentspec_version:.*minimum allowed version"):
+        AgentSpecSerializer().to_dict(
+            tool_from_toolbox, agentspec_version=AgentSpecVersionEnum.v26_3_1
+        )
+
+
+def test_deserializing_tool_from_toolbox_with_unsupported_version_raises(
+    tool_from_toolbox: ToolFromToolBox,
+) -> None:
+    config = AgentSpecSerializer().to_dict(
+        tool_from_toolbox, agentspec_version=AgentSpecVersionEnum.v26_4_0
+    )
+    config["agentspec_version"] = AgentSpecVersionEnum.v26_3_1.value
+    with pytest.raises(ValueError, match="Invalid agentspec_version:.*minimum allowed version"):
+        AgentSpecDeserializer().from_dict(config)

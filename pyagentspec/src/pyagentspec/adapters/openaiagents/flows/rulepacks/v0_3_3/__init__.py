@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import asdict
 from typing import Any, cast
 
+from pyagentspec.adapters.openaiagents._openaiagentsconverter import AgentSpecToOpenAIConverter
 from pyagentspec.adapters.openaiagents.flows._flow_ir import (
     IRControlEdge,
     IRDataEdge,
@@ -17,6 +18,7 @@ from pyagentspec.adapters.openaiagents.flows._flow_ir import (
 )
 from pyagentspec.adapters.openaiagents.flows._rulepack_registry import register_rulepack
 from pyagentspec.adapters.openaiagents.flows.errors import UnsupportedPatternError
+from pyagentspec.agent import Agent as AgentSpecAgent
 from pyagentspec.flows.edges.controlflowedge import ControlFlowEdge
 from pyagentspec.flows.edges.dataflowedge import DataFlowEdge
 from pyagentspec.flows.flow import Flow as AgentSpecFlow
@@ -233,6 +235,9 @@ model_id: gpt-4o-mini
 
     # ----- Agent Spec -> IR -----
     def agentspec_to_ir(self, flow: AgentSpecFlow, *, strict: bool = True) -> IRFlow:
+        converter = AgentSpecToOpenAIConverter()
+        if flow.memory is not None:
+            converter.convert(flow.memory, tool_registry={})
         serializer = AgentSpecSerializer()
 
         node_map: dict[str, IRNode] = {}
@@ -242,7 +247,17 @@ model_id: gpt-4o-mini
             elif isinstance(node, EndNode):
                 irn = IRNode(id=node.id, name=node.name, kind="end", meta={})
             elif isinstance(node, AgentNode):
-                agent_yaml = serializer.to_yaml(node.agent)
+                agent = node.agent
+                # Check the attachment here because the embedded Agent Spec is
+                # loaded again when the generated workflow runs.
+                if isinstance(agent, AgentSpecAgent):
+                    if agent.memory is not None:
+                        converter.convert(agent.memory, tool_registry={})
+                    if agent.tool_input_bindings:
+                        raise NotImplementedError(
+                            f"tool_input_bindings are not supported for Agent {agent.name!r}."
+                        )
+                agent_yaml = serializer.to_yaml(agent)
                 irn = IRNode(
                     id=node.id, name=node.name, kind="agent", meta={"agent_spec_yaml": agent_yaml}
                 )

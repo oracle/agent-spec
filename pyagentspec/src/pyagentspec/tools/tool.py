@@ -35,5 +35,7 @@ class Tool(ComponentWithIO, abstract=True):
         if self.requires_confirmation:
             # If the tool requires confirmation, then we need to use the new AgentSpec version
             # If not, the old version will work as it was the de-facto
-            current_object_min_version = AgentSpecVersionEnum.v25_4_2
+            current_object_min_version = max(
+                current_object_min_version, AgentSpecVersionEnum.v25_4_2
+            )
         return max(current_object_min_version, parent_min_version)

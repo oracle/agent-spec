@@ -69,3 +69,12 @@ MCP ToolBox
 .. _mcptoolbox:
 .. autoclass:: pyagentspec.mcp.tools.MCPToolBox
     :exclude-members: model_post_init, model_config
+
+ToolFromToolBox
+---------------
+
+For an example of building a flow with a tool whose signature PyAgentSpec knows,
+see :doc:`../howtoguides/howto_memory`.
+
+.. autoclass:: pyagentspec.tools.ToolFromToolBox
+    :exclude-members: model_post_init, model_config

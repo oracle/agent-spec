@@ -85,6 +85,24 @@ export class BuiltinsComponentDeserializationPlugin
       // Skip all protocol fields (both snake_case and camelCase forms)
       if (ALL_PROTOCOL_FIELDS.has(key)) continue;
 
+      if (
+        componentType === "Agent" &&
+        (key === "tool_input_bindings" || key === "toolInputBindings") &&
+        (value === null ||
+          typeof value !== "object" ||
+          Array.isArray(value) ||
+          Object.keys(value).length !== 0)
+      ) {
+        throw new Error("Agent.tool_input_bindings is not supported by the TypeScript SDK");
+      }
+      if (
+        (componentType === "Agent" || componentType === "Flow") &&
+        key === "memory" &&
+        value != null
+      ) {
+        throw new Error(`${componentType}.memory is not supported by the TypeScript SDK`);
+      }
+
       const camelKey = useCamelCase
         ? key
         : snakeToCamel(key);

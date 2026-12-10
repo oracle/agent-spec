@@ -8,6 +8,7 @@
 import pytest
 
 from pyagentspec.agent import Agent
+from pyagentspec.llms import OpenAiConfig
 from pyagentspec.llms.vllmconfig import VllmConfig
 from pyagentspec.mcp.clienttransport import SSETransport
 from pyagentspec.mcp.tools import MCPTool, MCPToolBox, MCPToolSpec
@@ -232,6 +233,49 @@ def test_deserializing_agent_with_toolboxes_and_unsupported_version_raises(
 
     with pytest.raises(ValueError, match="Invalid agentspec_version"):
         _ = AgentSpecDeserializer().from_yaml(serialized_node)
+
+
+@pytest.fixture
+def agent_with_tool_input_bindings() -> Agent:
+    return Agent(
+        name="search agent",
+        system_prompt="Search for {{topic}} near {{location}}.",
+        llm_config=OpenAiConfig(name="test model", model_id="test-model"),
+        tools=[ServerTool(name="lookup", inputs=[StringProperty(title="query")])],
+        tool_input_bindings={"*": {"query": "topic"}, "lookup": {"query": "location"}},
+    )
+
+
+def test_agent_tool_input_bindings_round_trip(agent_with_tool_input_bindings: Agent) -> None:
+    bindings = {"*": {"query": "topic"}, "lookup": {"query": "location"}}
+    serializer = AgentSpecSerializer()
+    config = serializer.to_dict(agent_with_tool_input_bindings)
+    assert config["tool_input_bindings"] == bindings
+    loaded = AgentSpecDeserializer().from_dict(config)
+    assert isinstance(loaded, Agent)
+    assert loaded.tool_input_bindings == bindings
+    assert serializer.to_dict(loaded) == config
+
+
+def test_serializing_agent_with_tool_input_bindings_and_unsupported_version_raises(
+    agent_with_tool_input_bindings: Agent,
+) -> None:
+    assert agent_with_tool_input_bindings.min_agentspec_version == AgentSpecVersionEnum.v26_4_0
+    with pytest.raises(ValueError, match="Invalid agentspec_version:.*minimum allowed version"):
+        AgentSpecSerializer().to_dict(
+            agent_with_tool_input_bindings, agentspec_version=AgentSpecVersionEnum.v26_3_1
+        )
+
+
+def test_deserializing_agent_with_tool_input_bindings_and_unsupported_version_raises(
+    agent_with_tool_input_bindings: Agent,
+) -> None:
+    config = AgentSpecSerializer().to_dict(
+        agent_with_tool_input_bindings, agentspec_version=AgentSpecVersionEnum.v26_4_0
+    )
+    config["agentspec_version"] = AgentSpecVersionEnum.v26_3_1.value
+    with pytest.raises(ValueError, match="Invalid agentspec_version:.*minimum allowed version"):
+        AgentSpecDeserializer().from_dict(config)
 
 
 @pytest.fixture
