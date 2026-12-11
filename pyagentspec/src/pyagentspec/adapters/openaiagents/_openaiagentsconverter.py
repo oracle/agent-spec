@@ -119,6 +119,12 @@ class AgentSpecToOpenAIConverter:
         tool_registry: Dict[str, _TargetTool],
         conversion_cache: Dict[str, Any],
     ) -> OAAgent:
+        if agent.memory is not None:
+            self.convert(agent.memory, tool_registry, conversion_cache)
+        if agent.tool_input_bindings:
+            raise NotImplementedError(
+                f"tool_input_bindings are not supported for Agent {agent.name!r}."
+            )
         model = self.convert(agent.llm_config, tool_registry, conversion_cache)
         tools = [self.convert(t, tool_registry, conversion_cache) for t in agent.tools]
         return OAAgent(

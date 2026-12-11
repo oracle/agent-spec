@@ -161,6 +161,8 @@ Note that some types (array, object) require additional annotations with
 respect to the ones listed in the previous section. Please refer to
 their JSON schema definition for more information.
 
+.. _agentspectypecompatibility_nightly:
+
 Type compatibility rules
 ~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -426,6 +428,8 @@ for interactions with the agentic system.
      toolboxes: List[ToolBox]
      human_in_the_loop: bool
      transforms: List[MessageTransform]
+     memory: Optional[Union[AgentMemoryConfig, MemoryStore]]
+     tool_input_bindings: Dict[str, Dict[str, str]]
 
 Its main goal is to accomplish any task assigned in the ``system_prompt`` and terminate,
 with or without any interaction with the user.
@@ -450,7 +454,8 @@ Toolboxes, when present, augment the set of tools available to the Agent at runt
 discovery/aggregation.
 
 When an Agent consumes multiple ToolBoxes and tools, runtimes MAY merge them into a single tool
-registry for the Agent. In case of tool name collisions across different sources:
+registry, a lookup of available tools by the names the model uses to call them.
+In case of tool name collisions across different sources:
 
 - The specification recommends optional namespacing (e.g., toolbox_name.tool_name) and leaves
   the exact behavior to the runtime. Runtimes MAY error on collisions.
@@ -459,8 +464,94 @@ registry for the Agent. In case of tool name collisions across different sources
 Transforms, when present, apply transformations to the messages before they are passed to the agent's LLM,
 allowing for message summarization, conversation summarization, or other modifications to optimize the agent's context.
 
-This Component will be expanded as more functionalities will be added to
-Agent Spec (e.g., memory, planners, ...).
+The ``memory`` field accepts a ``MemoryStore``, an ``AgentMemoryConfig``, or ``null``.
+With a ``MemoryStore`` value, the Agent automatically records new messages, makes all
+store outputs available to the system prompt, and exposes the provider's default
+agent tools.
+
+An explicit ``AgentMemoryConfig`` references the store through ``memory_store``
+and customizes how this Agent uses it. It can override provider options, bind
+scope properties to Agent attributes, select memory outputs and tools, or disable
+automatic recording.
+
+For either form, the runtime uses the available memory outputs to fill
+``system_prompt`` placeholders with matching names before assembling the prompt.
+See :ref:`agentspecmemory_nightly` for the memory contract.
+
+.. _tool_input_bindings_nightly:
+
+Tool input bindings
+^^^^^^^^^^^^^^^^^^^
+
+An agent can supply tool input values from its own inputs using the
+``tool_input_bindings`` mapping. An empty mapping leaves all tool inputs unbound.
+
+The outer key is the tool name exposed to the model, including any namespace the
+runtime adds. Use wildcard ``"*"`` to bind every tool with a matching input.
+The inner keys are tool input names, and their values are agent input names.
+The agent input type must be castable to the tool input type under the
+:ref:`type compatibility rules <agentspectypecompatibility_nightly>`.
+A tool-specific binding overrides a wildcard binding for the same tool input.
+
+Note that the Agent's input interface is defined independently of ``tool_input_bindings``.
+Each binding requires an input already present on the Agent and supplies its
+value to a tool parameter.
+
+The runtime applies bindings after resolving tools, toolboxes, and memory tools.
+It removes bound inputs from the model-facing signature and passes the resolved
+values to the tool, casting them as needed. The injected values must satisfy the
+tool's input schema. The runtime must reject a model call that supplies a value for
+a bound input.
+
+For example, an Agent with a ``locale`` input can bind it to the ``language``
+input of its ``search_articles`` tool. The model still supplies the unbound
+``query`` input.
+
+.. code-block:: json
+
+   {
+     "tool_input_bindings": {
+       "search_articles": {
+         "language": "locale"
+       }
+     }
+   }
+
+An Agent whose memory store uses ``workspace_id`` and ``thread_id`` as scope
+inputs can pass those values to tools. These bindings supply ``workspace_id``
+to every tool that declares it and ``thread_id`` to ``search_memory``. The runtime
+supplies the scope values from trusted context.
+
+.. code-block:: json
+
+   {
+     "tool_input_bindings": {
+       "*": {
+         "workspace_id": "workspace_id"
+       },
+       "search_memory": {
+         "thread_id": "thread_id"
+       }
+     }
+   }
+
+A tool-specific binding can override one wildcard entry. If ``search_articles``
+and ``search_guides`` both take a ``language`` input, this mapping gives
+``search_articles`` the Agent's ``locale`` and ``search_guides`` its
+``guide_locale``.
+
+.. code-block:: json
+
+   {
+     "tool_input_bindings": {
+       "*": {
+         "language": "locale"
+       },
+       "search_guides": {
+         "language": "guide_locale"
+       }
+     }
+   }
 
 Human-in-the-Loop in Agents
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -947,6 +1038,70 @@ for more details.
 specified, only that sensitive field is externalized. Otherwise, if ``api_key`` or ``credentials`` is
 unset, that field serializes as ``null``.
 
+Embedding models
+~~~~~~~~~~~~~~~~
+
+Embedding models convert text into vectors that can be compared to find related records.
+An ``EmbedderConfig`` describes the model and the settings used to generate those vectors.
+
+.. code-block:: python
+
+   class EmbedderConfig(Component):
+     default_generation_parameters: Dict[str, Any]
+
+The ``default_generation_parameters`` mapping holds provider-defined options
+such as dimensions, normalization, or truncation.
+Use ``{}`` when supplying no generation parameters.
+
+Remote embedder
+^^^^^^^^^^^^^^^
+
+A ``RemoteEmbedder`` configures a text embedding model accessed through a
+remote service. It inherits ``default_generation_parameters`` for
+provider-specific embedding options.
+
+.. code-block:: python
+
+   class RemoteEmbedder(EmbedderConfig):
+     url: str
+     model_id: str
+     api_key: SensitiveField[Optional[str]]
+     retry_policy: Optional[RetryPolicy]
+
+- ``url`` is the service endpoint to which the runtime sends embedding requests.
+- ``model_id`` selects the model or deployment using the identifier expected by
+  the service.
+- ``api_key`` is a sensitive credential for authenticating to the service. Use
+  ``null`` when the service accepts unauthenticated requests or the runtime
+  supplies credentials separately.
+- ``retry_policy`` controls how embedding requests are retried. A ``null`` value
+  delegates retry behavior to the runtime or provider.
+
+OCI Generative AI embedder
+^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+An ``OciGenAiEmbedder`` configures how the runtime calls a text embedding model
+hosted by Oracle Cloud Infrastructure (OCI) Generative AI.
+
+.. code-block:: python
+
+   class OciGenAiEmbedder(EmbedderConfig):
+     model_id: str
+     compartment_id: str
+     client_config: OciClientConfig
+     serving_mode: Literal["ON_DEMAND", "DEDICATED"]
+     retry_policy: Optional[RetryPolicy]
+
+The ``model_id`` identifies the embedding model, and ``compartment_id`` selects
+the OCI compartment used for embedding requests. The ``client_config`` uses the
+same ``OciClientConfig`` family as OCI LLM configurations to specify the service
+endpoint and authentication method.
+
+The ``serving_mode`` selects on-demand serving (``ON_DEMAND``) or a dedicated
+deployment (``DEDICATED``). The ``retry_policy`` controls retries for embedding
+requests using the same ``RetryPolicy`` contract as LLM calls. A ``null`` value
+delegates retry behavior to the runtime or provider.
+
 Tools
 ~~~~~
 
@@ -1161,6 +1316,24 @@ for individual tools which explicitly specify it.
      requires_confirmation: bool = False
 
 
+ToolFromToolBox
+'''''''''''''''
+
+A ``ToolFromToolBox`` selects a single operation from a toolbox and can be used where a ``Tool`` is accepted.
+
+.. code-block:: python
+
+   class ToolFromToolBox(Tool):
+     toolbox: ToolBox
+     tool_name: str
+
+Declare the expected tool signature in the wrapper's inherited ``inputs`` and
+``outputs`` for static wiring. Before execution, the runtime resolves the toolbox
+and looks up ``tool_name``. The name must resolve to exactly one exposed tool.
+Its signature must match the declaration by name and JSON Schema type.
+Confirmation is required when requested by the wrapper, the selected tool, the
+toolbox, or the runtime.
+
 MCPToolBox
 ''''''''''
 
@@ -1361,6 +1534,7 @@ Inner Components of the flow are described in subsequent sections.
      nodes: List[Node]
      control_flow_connections: List[ControlFlowEdge]
      data_flow_connections: Optional[List[DataFlowEdge]]
+     memory: Optional[Union[FlowMemoryConfig, MemoryStore]]
 
 A flow exposes a (sub)set of the union of all the outputs exposed by all the EndNodes.
 However, if an output defined in the flow does not have a corresponding output with the same name in every EndNode,
@@ -1383,6 +1557,16 @@ as no value was generated for ``output_b`` by the EndNode being executed.
 As inputs, a flow must expose all the inputs that are defined in its StartNode.
 Note that flows must have a unique StartNode, which is defined by the ``start_node`` parameter,
 and it should appear in the list of ``nodes``.
+
+The ``memory`` field accepts a ``MemoryStore``, a ``FlowMemoryConfig``, or ``null``.
+With a ``MemoryStore`` value, the flow automatically records new messages and makes
+all store outputs available for selection on the ``StartNode``, whose inputs must
+include the store's inputs.
+
+An explicit ``FlowMemoryConfig`` references the store through ``memory_store``
+and can override provider options, bind scope properties to Flow attributes,
+select a subset of memory outputs, or disable automatic recording.
+See :ref:`agentspecmemory_nightly` for the memory contract.
 
 Conversation
 ^^^^^^^^^^^^
@@ -2042,7 +2226,9 @@ A more detailed description of each node follows.
         * Defines the flow inputs
       - None
       - The list of inputs that should be exposed by the flow
-      - Inferred form the inputs. If a value is given, it must match exactly the list of properties defined in inputs
+      - A superset of the node's inputs. The node forwards each input unchanged and
+        may expose additional values supplied by the enclosing flow. With memory
+        attached, the node may expose any subset of ``Flow.memory.outputs``.
       - One, the default next
     * - EndNode
       - * End point of a flow
@@ -2426,6 +2612,367 @@ Summarizes conversations exceeding a given number of messages using an LLM and c
         max_cache_size: Optional[int]  # The maximum number of entries kept in the cache
         max_cache_lifetime: Optional[int]  # max lifetime of an element in the cache in seconds
         cache_collection_name: str  # Name of the collection in the cache datastore where summarized conversations will be stored
+
+.. _agentspecmemory_nightly:
+
+Memory
+~~~~~~
+
+An ``Agent`` or ``Flow`` can attach memory to record conversation messages and access
+memory-derived values.
+
+A serialized memory component includes all fields for its type, including inherited
+fields. A nullable field with no value is represented as ``null``.
+
+Memory stores
+^^^^^^^^^^^^^
+
+``MemoryStore`` is an abstract component family for storing recorded conversation
+messages and retrieving information from them. Each concrete store defines how and
+where it persists messages, memories, and all the other memory provider-specific
+entities are required, and whether, when, and how memory extraction is performed.
+
+The store declares the runtime inputs it needs and the memory-derived values it can
+return as outputs. It also provides tools for scoped operations such as searching,
+adding, updating, or deleting memories. Each concrete store defines the tools it
+supports and which are available by default. A ``MemoryStoreToolBox`` can expose
+selected tools from that store. See :ref:`memory_store_tools_nightly`.
+
+.. code-block:: python
+
+   class MemoryStore(ComponentWithIO):
+     scope_properties: List[Property]
+     default_memory_store_config: Dict[str, Any]
+
+The ``scope_properties`` list declares the fields a store uses to group messages, memories,
+and any other entity by user, agent, conversation, workspace, or another scope. The store type
+defines the names and meaning of those fields.
+For example, a store can use a user ID to associate a new message with that user
+and limit a search to that user's records.
+
+The store's ``inputs`` describe the values it needs at runtime to record messages
+and supply memory outputs. They include the scope values and any other values the
+store type requires. Each scope property must appear among the store's inputs
+with the same name and JSON Schema type.
+
+The store's ``outputs`` are the memory-derived values it makes available to
+components that use it through a memory configuration. Each store type defines
+which values it can provide, and the memory configuration selects which outputs
+to expose.
+
+The ``default_memory_store_config`` mapping supplies default values for
+provider-defined configuration options.
+
+Memory configurations
+^^^^^^^^^^^^^^^^^^^^^
+
+A ``MemoryConfig`` associates a ``MemoryStore`` with a component and defines how
+that component uses the store. It can override store options, derive scope values
+from component attributes, select which outputs to expose, and control automatic
+conversation recording. An ``AgentMemoryConfig`` can also select which memory
+tools the agent can call.
+
+.. code-block:: python
+
+   class MemoryConfig(ComponentWithIO):
+     memory_store: MemoryStore
+     memory_store_config: Dict[str, Any]
+     scope_property_bindings: Dict[str, str]
+     auto_sync: bool
+
+The ``memory_store_config`` mapping overrides individual entries in the store's
+``default_memory_store_config``. The store type defines the supported keys and values
+for both mappings.
+
+A configuration forwards all store input names. Each exposed input type must be
+:ref:`castable <agentspectypecompatibility_nightly>` to the matching store input
+type. The configuration may expose a subset of the store's outputs by name.
+Each selected store output type must be castable to the matching exposed output
+type.
+
+The ``scope_property_bindings`` mapping uses scope property names as keys and
+owning component attribute names as values. For example, ``{"agent_id": "id"}``
+uses the owning component's ID as the value of the ``agent_id`` scope property.
+Multiple scope properties can use the same attribute. Each bound scope property
+remains part of the input contract.
+The runtime resolves the scope using the binding first, then a supplied execution
+input, then the property's default. A supplied execution value can come from a
+trusted runtime context. The runtime validates each resolved value against the
+configuration's exposed input schema, casts it to the store's input type, and
+authorizes the resulting scope before calling the store.
+
+.. code-block:: python
+
+   class AgentMemoryConfig(MemoryConfig):
+     tool_filter: Optional[List[Union[str, MemoryStoreToolSpec]]]
+
+   class FlowMemoryConfig(MemoryConfig):
+     pass
+
+``AgentMemoryConfig.tool_filter`` selects tools for the agent registry. A ``null``
+filter selects the provider's default agent tools. An empty list exposes no tools
+from the attachment. See :ref:`Memory store tools <memory_store_tools_nightly>`.
+
+If a placeholder in ``system_prompt`` matches a memory output, the agent omits that
+name from its inputs and the runtime fills the placeholder with the memory output
+value before assembling the prompt. The agent exposes the remaining inputs declared
+by its memory configuration, deduplicated by name.
+Explicit agent properties of the same name and type supply any per-agent defaults.
+Memory outputs do not become agent outputs and are recorded only if independently
+appended as messages.
+
+A flow exposes all memory configuration inputs through its ``StartNode`` inputs.
+Additional ``StartNode`` outputs must come from ``Flow.memory.outputs``. The node may
+expose any subset, including none, and each selected output must match the name and
+type declared by the memory configuration.
+The flow's input contract comes from the ``StartNode`` inputs. Use a ``ToolNode`` with
+``ToolFromToolBox`` to call a memory operation explicitly.
+
+Conversation recording
+^^^^^^^^^^^^^^^^^^^^^^
+
+When ``auto_sync`` is true, the runtime sends newly appended messages from the
+owning component's recorded conversation to the store. The store may extract
+memories or update summaries on append. When ``auto_sync`` is false, automatic
+recording through the attachment is disabled and memory outputs and selected
+tools remain available.
+
+A nested agent or flow can record messages handled during its own execution through
+its own memory configuration. The parent can record the same messages when they are
+also recorded in a shared conversation. Each component's attachment is independent.
+
+.. _memory_store_tools_nightly:
+
+Memory store tools
+^^^^^^^^^^^^^^^^^^
+
+Memory stores can provide tools for operations such as searching or adding memories.
+
+A ``MemoryStoreToolBox`` selects which operations to expose. An agent can use the
+toolbox directly, and a flow can select an operation with ``ToolFromToolBox``.
+A ``MemoryStoreToolSpec`` declares the expected signature and confirmation setting
+for one selected operation.
+
+.. code-block:: python
+
+   class MemoryStoreToolBox(ToolBox):
+     memory_store: MemoryStore
+     tool_filter: Optional[List[Union[str, MemoryStoreToolSpec]]]
+
+   class MemoryStoreToolSpec(ComponentWithIO):
+     requires_confirmation: bool
+
+A ``null`` filter exposes the provider's default store tools. An empty list exposes no tools.
+A non-empty filter exposes each selected operation exactly once. Each entry is a tool
+name or a ``MemoryStoreToolSpec`` with that name. A provided input or output schema
+must match the discovered signature by name and JSON Schema type. A signature
+override preserves provider constraints, and any override default must respect them.
+For example, if a tool declares a boolean input with ``{"const": true}``, an
+override must preserve that constraint and use ``true`` for any default it sets.
+These rules also apply when selecting a memory tool with ``ToolFromToolBox``.
+A ``MemoryStoreToolSpec`` declares its inputs and outputs as lists of properties.
+An empty list declares zero properties on that side of the signature. Use a tool
+name string to select an operation and use its discovered signature. Setting
+``requires_confirmation`` to true forces confirmation. Provider, toolbox, and
+runtime confirmation requirements still apply.
+
+``MemoryStore.scope_properties`` declares how the store scopes its records.
+Each tool declares the scope values it uses as ordinary tool inputs and may
+provide defaults for them. A tool can use some or all of the store's scope
+properties.
+
+Oracle Agent Memory
+^^^^^^^^^^^^^^^^^^^
+
+An ``OracleAgentMemoryStore`` connects Agent Spec memory to a named Oracle Agent
+Memory store in Oracle Database. It can save conversation messages and extract
+memories scoped by user, agent, and thread. It provides context and conversation
+summaries as outputs and offers tools to search and manage stored memories.
+
+.. code-block:: python
+
+   class OracleAgentMemoryStore(MemoryStore):
+     memory_store_id: str
+     connection_config: Optional[OracleDatabaseConnectionConfig]
+     embedder_config: Optional[EmbedderConfig]
+     llm_config: Optional[LlmConfig]
+
+The ``memory_store_id`` selects the named Oracle Agent Memory store. A ``null``
+connection, embedding model, or LLM configuration delegates that setting to the
+runtime or provider, which should provide those as part of the execution context.
+A managed Agent Engine can resolve the store in its current
+database schema and use its configured models.
+
+The scope and input properties are ``$user_id``, ``$agent_id``, and ``$thread_id``,
+each a string or null. The outputs are ``context_card`` and ``summary``, both strings.
+Explicit store schemas must have these names and types. The provider manages thread
+creation and lookup and appends recorded messages under the resolved scope. The
+store maps its outputs to the thread's formatted context card and summary.
+
+The following keys are accepted in the Oracle store configuration mappings. Omitted
+options and null values use the provider default unless specified otherwise.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Option
+     - Meaning
+   * - ``extract_memories``
+     - Boolean. Enables automatic extraction of durable memories. Defaults to true.
+   * - ``max_message_token_length``
+     - Positive integer or null. Limits message copies used for extraction or
+       summaries. Stored message content is preserved.
+   * - ``message_shortening_input_token_limit``
+     - Positive integer or null. Limits the excerpt sent to the LLM to shorten
+       an oversized message.
+   * - ``memory_extraction_window``
+     - Positive integer, -1, or null. A positive value selects that many recent
+       messages. -1 selects the full newly appended batch.
+   * - ``context_summary_update_frequency``, ``memory_extraction_frequency``
+     - Positive integer, -1, or null. A positive value specifies a message count.
+       -1 requests processing after every append.
+   * - ``memory_extraction_token_limit``, ``context_card_token_limit``
+     - Positive integer or null. Limits prompt size for extraction and summary
+       updates or for constructing a context card, respectively.
+   * - ``enable_context_summary``
+     - Boolean or null. Controls whether the store keeps a running thread summary.
+   * - ``search_strategy``
+     - ``hybrid``, ``vector``, ``keyword``, or null.
+   * - ``schema_policy``
+     - ``require_existing``, ``create_if_empty``, ``create_if_necessary``, ``recreate``,
+       or null. ``recreate`` is destructive and requires deployment controls.
+
+The default agent tools are ``search`` and ``add_memory``. The default toolbox also
+includes ``get_context_card`` and ``get_summary``. The remaining operations require
+an explicit filter entry.
+
+In the tool table, *scope* means the following three inputs. Each takes a string
+identifier or ``null``. The leading ``$`` marks the Agent Spec scope fields for
+the Oracle identifiers ``user_id``, ``agent_id``, and ``thread_id``.
+
+- ``$user_id`` identifies the user.
+- ``$agent_id`` identifies the agent.
+- ``$thread_id`` identifies the conversation thread.
+
+Optional inputs default to ``null`` unless a different value is specified in the
+table.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 12 22 30 21 15
+
+   * - Tool
+     - Oracle API
+     - Inputs
+     - Outputs
+     - Behavior
+   * - ``search``
+     - `OracleAgentMemory.search()
+       <https://docs.oracle.com/en/database/oracle/agent-memory/26.8/guide/api/agentmemory.html#method-search>`__
+     - * ``query`` (string) is the text to search for.
+       * *Scope* selects the records to search. Supply ``$user_id`` explicitly.
+         Use ``null`` to search unscoped user records.
+       * ``exact_user_match`` (boolean) requires an exact user match.
+         It defaults to ``true`` and must be ``true``.
+       * ``exact_agent_match`` and ``exact_thread_match`` (boolean | null) control
+         exact matching on the agent and thread, respectively.
+       * ``max_results`` (integer | null) limits the number of matches.
+       * ``record_types`` (array[string] | null) selects which record types to search.
+       * ``metadata_filter`` (object | null) filters records by metadata.
+     - ``results`` (array[object]) contains the matching records.
+       Each record has these fields.
+
+       * ``id`` (string | null) identifies the matched record.
+       * ``content`` and ``formatted_content`` (strings) contain the stored text
+         and its formatted form.
+       * ``record_type`` (string) identifies the kind of record, such as ``message``,
+         ``memory``, ``guideline``, ``fact``, ``preference``, ``user_profile``, or
+         ``agent_profile``.
+       * ``timestamp`` (string | null) is the record's timestamp.
+       * ``metadata`` (object | null) contains the stored metadata.
+       * ``user_id``, ``agent_id``, and ``thread_id`` (string | null) identify the
+         record's scope.
+       * ``distance`` (number) gives the distance score for the match.
+     - Searches stored records for information relevant to the query.
+   * - ``add_memory``
+     - `OracleAgentMemory.add_memory()
+       <https://docs.oracle.com/en/database/oracle/agent-memory/26.8/guide/api/agentmemory.html#method-add_memory>`__
+     - * ``content`` (string) is the text to store.
+       * *Scope* associates the new record with a user, agent, and thread.
+       * ``memory_id`` (string | null) supplies an ID for the new record.
+       * ``metadata`` (object | null) supplies metadata to store with the record.
+     - ``memory_id`` (string) identifies the new record.
+     - Adds and indexes a memory record. The store generates an omitted ID.
+   * - ``update_memory``
+     - `OracleAgentMemory.update_memory()
+       <https://docs.oracle.com/en/database/oracle/agent-memory/26.8/guide/api/agentmemory.html#method-update_memory>`__
+     - * ``memory_id`` (string) identifies the record to update.
+       * ``content`` (string | null) supplies replacement text.
+       * ``metadata`` (object | null) supplies a replacement metadata object.
+     - ``memory_id`` (string) identifies the updated record.
+     - Updates a record by ID. Omitted content and metadata keep their stored
+       values.
+   * - ``delete_memory``
+     - `OracleAgentMemory.delete_memory()
+       <https://docs.oracle.com/en/database/oracle/agent-memory/26.8/guide/api/agentmemory.html#method-delete_memory>`__
+     - ``memory_id`` (string) identifies the record to delete.
+     - ``deleted_count`` (integer) counts the records deleted.
+     - Deletes a memory, guideline, fact, or preference by ID. Requires confirmation.
+   * - ``get_context_card``
+     - `OracleThread.get_context_card()
+       <https://docs.oracle.com/en/database/oracle/agent-memory/26.8/guide/api/thread.html#method-get_context_card>`__
+     - * *Scope* identifies the existing thread.
+       * ``fallback_message_count`` (integer | null) sets how many messages to
+         use for a fallback context card.
+       * ``max_relevant_results`` (integer | null) limits the relevant results
+         included in the card.
+       * ``max_recent_messages`` (integer | null) limits the recent messages
+         included in the card.
+     - ``context_card`` (string) contains prompt-ready context for the thread.
+     - Retrieves the formatted context card for a scoped thread.
+   * - ``get_summary``
+     - `OracleThread.get_summary()
+       <https://docs.oracle.com/en/database/oracle/agent-memory/26.8/guide/api/thread.html#method-get_summary>`__
+     - * *Scope* identifies the existing thread.
+       * ``except_last`` (integer | null) excludes that many recent messages
+         from the summary.
+       * ``token_budget`` (integer | null) sets the token budget for the summary.
+     - ``summary`` (string) contains the formatted conversation summary.
+     - Retrieves the summary of a scoped thread.
+   * - ``add_user``
+     - `OracleAgentMemory.add_user()
+       <https://docs.oracle.com/en/database/oracle/agent-memory/26.8/guide/api/agentmemory.html#method-add_user>`__
+     - * ``$user_id`` (string) identifies the user.
+       * ``information`` (string) is the text to store in the user profile.
+     - ``user_id`` (string) identifies the stored profile.
+     - Adds a user profile.
+   * - ``add_agent``
+     - `OracleAgentMemory.add_agent()
+       <https://docs.oracle.com/en/database/oracle/agent-memory/26.8/guide/api/agentmemory.html#method-add_agent>`__
+     - * ``$agent_id`` (string) identifies the agent.
+       * ``information`` (string) is the text to store in the agent profile.
+     - ``agent_id`` (string) identifies the stored profile.
+     - Adds an agent profile.
+   * - ``delete_user``
+     - `OracleAgentMemory.delete_user()
+       <https://docs.oracle.com/en/database/oracle/agent-memory/26.8/guide/api/agentmemory.html#method-delete_user>`__
+     - * ``$user_id`` (string) identifies the user profile to delete.
+       * ``cascade`` (boolean) controls whether to delete records scoped to the
+         user as well. It defaults to ``true``.
+     - ``deleted_count`` (integer) counts the records deleted.
+     - Deletes a user profile. Requires confirmation.
+   * - ``delete_agent``
+     - `OracleAgentMemory.delete_agent()
+       <https://docs.oracle.com/en/database/oracle/agent-memory/26.8/guide/api/agentmemory.html#method-delete_agent>`__
+     - * ``$agent_id`` (string) identifies the agent profile to delete.
+       * ``cascade`` (boolean) controls whether to delete records scoped to the
+         agent as well. It defaults to ``true``.
+     - ``deleted_count`` (integer) counts the records deleted.
+     - Deletes an agent profile. Requires confirmation.
+
+See :ref:`security guidance for persisted memory <securitymemory>` for runtime and
+deployment requirements.
+
 
 Versioning
 ----------
@@ -3064,6 +3611,8 @@ See all the fields below that are considered sensitive fields:
 | OpenAiCompatibleConfig           | ca_file            |
 +----------------------------------+--------------------+
 | OpenAiConfig                     | api_key            |
++----------------------------------+--------------------+
+| RemoteEmbedder                   | api_key            |
 +----------------------------------+--------------------+
 | LlmConfig                        | api_key            |
 +----------------------------------+--------------------+

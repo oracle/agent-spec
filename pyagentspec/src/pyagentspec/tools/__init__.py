@@ -12,6 +12,7 @@ from .remotetool import RemoteTool
 from .servertool import ServerTool
 from .tool import Tool
 from .toolbox import ToolBox
+from .toolfromtoolbox import ToolFromToolBox
 
 __all__ = [
     "ClientTool",
@@ -20,4 +21,5 @@ __all__ = [
     "RemoteTool",
     "Tool",
     "ToolBox",
+    "ToolFromToolBox",
 ]

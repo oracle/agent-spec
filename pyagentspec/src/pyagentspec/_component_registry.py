@@ -23,6 +23,7 @@ from pyagentspec.datastores.postgres import (
     PostgresDatabaseDatastore,
     TlsPostgresDatabaseConnectionConfig,
 )
+from pyagentspec.embedders import EmbedderConfig, OciGenAiEmbedder, RemoteEmbedder
 from pyagentspec.flows.edges.controlflowedge import ControlFlowEdge
 from pyagentspec.flows.edges.dataflowedge import DataFlowEdge
 from pyagentspec.flows.flow import Flow
@@ -76,6 +77,15 @@ from pyagentspec.mcp.clienttransport import (
     StreamableHTTPTransport,
 )
 from pyagentspec.mcp.tools import MCPTool, MCPToolBox, MCPToolSpec
+from pyagentspec.memory import (
+    AgentMemoryConfig,
+    FlowMemoryConfig,
+    MemoryConfig,
+    MemoryStore,
+    MemoryStoreToolBox,
+    MemoryStoreToolSpec,
+    OracleAgentMemoryStore,
+)
 from pyagentspec.ociagent import OciAgent
 from pyagentspec.remoteagent import RemoteAgent
 from pyagentspec.specialized_agent import AgentSpecializationParameters, SpecializedAgent
@@ -86,6 +96,7 @@ from pyagentspec.tools.remotetool import RemoteTool
 from pyagentspec.tools.servertool import ServerTool
 from pyagentspec.tools.tool import Tool
 from pyagentspec.tools.toolbox import ToolBox
+from pyagentspec.tools.toolfromtoolbox import ToolFromToolBox
 from pyagentspec.transforms import ConversationSummarizationTransform, MessageSummarizationTransform
 
 BUILTIN_CLASS_MAP: Mapping[str, type[Component]] = {
@@ -162,4 +173,15 @@ BUILTIN_CLASS_MAP: Mapping[str, type[Component]] = {
     "ManagerWorkers": ManagerWorkers,
     "ParallelFlowNode": ParallelFlowNode,
     "ParallelMapNode": ParallelMapNode,
+    "AgentMemoryConfig": AgentMemoryConfig,
+    "FlowMemoryConfig": FlowMemoryConfig,
+    "MemoryConfig": MemoryConfig,
+    "MemoryStore": MemoryStore,
+    "MemoryStoreToolBox": MemoryStoreToolBox,
+    "MemoryStoreToolSpec": MemoryStoreToolSpec,
+    "OracleAgentMemoryStore": OracleAgentMemoryStore,
+    "EmbedderConfig": EmbedderConfig,
+    "OciGenAiEmbedder": OciGenAiEmbedder,
+    "RemoteEmbedder": RemoteEmbedder,
+    "ToolFromToolBox": ToolFromToolBox,
 }

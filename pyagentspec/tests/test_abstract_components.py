@@ -9,7 +9,10 @@ from typing import Type
 import pytest
 
 from pyagentspec import Component
+from pyagentspec.embedders import EmbedderConfig
 from pyagentspec.flows.node import Node
+from pyagentspec.memory import MemoryConfig, MemoryStore
+from pyagentspec.serialization import AgentSpecDeserializer
 
 
 def test_component_cannot_be_instantiated() -> None:
@@ -59,9 +62,19 @@ def test_concrete_child_of_concrete_component_can_be_instantiated() -> None:
     assert ContcreteChildOfConcreteComponent(name="abcde") is not None
 
 
-@pytest.mark.parametrize("expected_abstract_cls", [Component, Node])
+@pytest.mark.parametrize(
+    "expected_abstract_cls", [Component, Node, EmbedderConfig, MemoryConfig, MemoryStore]
+)
 def test_agentspec_components_are_abstract(expected_abstract_cls: Type[Component]) -> None:
     with pytest.raises(
         TypeError, match="Class '.*' is meant to be abstract and cannot be instantiated"
     ):
         expected_abstract_cls(name="abcde")
+
+
+@pytest.mark.parametrize("component_type", ["EmbedderConfig", "MemoryConfig", "MemoryStore"])
+def test_abstract_memory_components_cannot_be_deserialized(component_type: str) -> None:
+    with pytest.raises(ValueError, match=component_type):
+        AgentSpecDeserializer().from_dict(
+            {"component_type": component_type, "name": "abstract", "agentspec_version": "26.4.0"}
+        )

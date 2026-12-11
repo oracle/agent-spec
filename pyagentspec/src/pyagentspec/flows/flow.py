@@ -6,7 +6,7 @@
 
 """This module defines several Agent Spec components."""
 
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Union
 
 from pydantic import SerializeAsAny
 from typing_extensions import Self
@@ -15,8 +15,14 @@ from pyagentspec.agenticcomponent import AgenticComponent
 from pyagentspec.flows.edges.controlflowedge import ControlFlowEdge
 from pyagentspec.flows.edges.dataflowedge import DataFlowEdge
 from pyagentspec.flows.node import Node
-from pyagentspec.property import Property, properties_have_same_type
+from pyagentspec.memory import FlowMemoryConfig, MemoryStore
+from pyagentspec.property import (
+    Property,
+    _validate_property_names_and_types,
+    properties_have_same_type,
+)
 from pyagentspec.validation_helpers import model_validator_with_error_accumulation
+from pyagentspec.versioning import AgentSpecVersionEnum
 
 
 class Flow(AgenticComponent):
@@ -83,6 +89,53 @@ class Flow(AgenticComponent):
     """The list of edges that define the control flow of this Flow"""
     data_flow_connections: Optional[List[DataFlowEdge]] = None
     """The list of edges that define the data flow of this Flow"""
+    memory: Optional[Union[FlowMemoryConfig, SerializeAsAny[MemoryStore]]] = None
+    """Attach a memory store or configure its scope, outputs, and recording behavior.
+
+    A bare store enables automatic recording and makes all store outputs available for selection
+    on the start node. The start node's inputs must include the inputs of the attachment.
+    """
+
+    @model_validator_with_error_accumulation
+    def _validate_start_node_io(self) -> Self:
+        """Check required attachment inputs and validate additional start node outputs."""
+        start_inputs = self.start_node.inputs or []
+        memory = self.memory
+        # Both the flow and its start node must declare every memory attachment input
+        # with the same name and type as the attachment.
+        if memory is not None:
+            _validate_property_names_and_types(memory.inputs or [], start_inputs, subset=True)
+            _validate_property_names_and_types(memory.inputs or [], self.inputs or [], subset=True)
+
+        # Every start-node output beyond its forwarded inputs must match an output
+        # exposed by the flow's memory attachment by name and type. A flow without
+        # memory can only forward its start-node inputs.
+        start_input_names = {prop.title for prop in start_inputs}
+        additional_outputs = [
+            prop for prop in self.start_node.outputs or [] if prop.title not in start_input_names
+        ]
+        available_outputs = (memory.outputs or []) if memory is not None else []
+        try:
+            _validate_property_names_and_types(additional_outputs, available_outputs, subset=True)
+        except ValueError as exc:
+            raise ValueError(f"Invalid StartNode outputs. {exc}") from exc
+        return self
+
+    def _versioned_model_fields_to_exclude(
+        self, agentspec_version: AgentSpecVersionEnum
+    ) -> set[str]:
+        """Omit the memory field when exporting to older Agent Spec versions."""
+        fields_to_exclude = super()._versioned_model_fields_to_exclude(agentspec_version)
+        if agentspec_version < AgentSpecVersionEnum.v26_4_0:
+            fields_to_exclude.add("memory")
+        return fields_to_exclude
+
+    def _infer_min_agentspec_version_from_configuration(self) -> AgentSpecVersionEnum:
+        """Require a memory-capable Agent Spec version when a store is attached."""
+        version = super()._infer_min_agentspec_version_from_configuration()
+        if self.memory is not None:
+            version = max(version, AgentSpecVersionEnum.v26_4_0)
+        return version
 
     def _get_end_nodes(self) -> List[Node]:
         # Import here to avoid circular dependencies

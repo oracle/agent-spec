@@ -52,6 +52,16 @@
         }
       ]
     },
+    "AgentMemoryConfig": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseAgentMemoryConfig"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ]
+    },
     "AgentNode": {
       "anyOf": [
         {
@@ -225,6 +235,16 @@
         }
       ]
     },
+    "EmbedderConfig": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseEmbedderConfig"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ]
+    },
     "EndNode": {
       "anyOf": [
         {
@@ -239,6 +259,16 @@
       "anyOf": [
         {
           "$ref": "#/$defs/BaseFlow"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ]
+    },
+    "FlowMemoryConfig": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseFlowMemoryConfig"
         },
         {
           "$ref": "#/$defs/ComponentReference"
@@ -449,6 +479,46 @@
         }
       ]
     },
+    "MemoryConfig": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseMemoryConfig"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ]
+    },
+    "MemoryStore": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseMemoryStore"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ]
+    },
+    "MemoryStoreToolBox": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseMemoryStoreToolBox"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ]
+    },
+    "MemoryStoreToolSpec": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseMemoryStoreToolSpec"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ]
+    },
     "MessageSummarizationTransform": {
       "anyOf": [
         {
@@ -646,6 +716,16 @@
         }
       ]
     },
+    "OciGenAiEmbedder": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseOciGenAiEmbedder"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ]
+    },
     "OllamaConfig": {
       "anyOf": [
         {
@@ -679,6 +759,16 @@
       "anyOf": [
         {
           "$ref": "#/$defs/BaseOpenAiConfig"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ]
+    },
+    "OracleAgentMemoryStore": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseOracleAgentMemoryStore"
         },
         {
           "$ref": "#/$defs/ComponentReference"
@@ -799,6 +889,16 @@
       "anyOf": [
         {
           "$ref": "#/$defs/BaseRemoteAgent"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ]
+    },
+    "RemoteEmbedder": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseRemoteEmbedder"
         },
         {
           "$ref": "#/$defs/ComponentReference"
@@ -1055,6 +1155,16 @@
       "anyOf": [
         {
           "$ref": "#/$defs/BaseToolBox"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ]
+    },
+    "ToolFromToolBox": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseToolFromToolBox"
         },
         {
           "$ref": "#/$defs/ComponentReference"
@@ -1399,6 +1509,31 @@
           "title": "Transforms",
           "type": "array"
         },
+        "memory": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/AgentMemoryConfig"
+            },
+            {
+              "$ref": "#/$defs/MemoryStore"
+            }
+          ],
+          "default": null,
+          "title": "Memory"
+        },
+        "tool_input_bindings": {
+          "additionalProperties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "title": "Tool Input Bindings",
+          "type": "object"
+        },
         "$referenced_components": {
           "$ref": "#/$defs/ReferencedComponents"
         },
@@ -1412,6 +1547,129 @@
         "system_prompt"
       ],
       "title": "Agent",
+      "type": "object",
+      "x-abstract-component": false
+    },
+    "BaseAgentMemoryConfig": {
+      "additionalProperties": false,
+      "description": "Configure recording, prompt values, and memory tools for an agent.\n\nThe runtime uses selected memory outputs to fill matching system prompt placeholders.\nA name filled by a memory output in the prompt is omitted from the agent's inputs.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "metadata": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Metadata"
+        },
+        "inputs": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Property"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Inputs"
+        },
+        "outputs": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Property"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outputs"
+        },
+        "memory_store": {
+          "$ref": "#/$defs/MemoryStore"
+        },
+        "memory_store_config": {
+          "additionalProperties": true,
+          "title": "Memory Store Config",
+          "type": "object"
+        },
+        "scope_property_bindings": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Scope Property Bindings",
+          "type": "object"
+        },
+        "auto_sync": {
+          "default": true,
+          "title": "Auto Sync",
+          "type": "boolean"
+        },
+        "tool_filter": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/MemoryStoreToolSpec"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Filter"
+        },
+        "$referenced_components": {
+          "$ref": "#/$defs/ReferencedComponents"
+        },
+        "component_type": {
+          "const": "AgentMemoryConfig"
+        }
+      },
+      "required": [
+        "memory_store",
+        "name"
+      ],
+      "title": "AgentMemoryConfig",
       "type": "object",
       "x-abstract-component": false
     },
@@ -2261,6 +2519,9 @@
           "$ref": "#/$defs/Agent"
         },
         {
+          "$ref": "#/$defs/AgentMemoryConfig"
+        },
+        {
           "$ref": "#/$defs/AgentNode"
         },
         {
@@ -2291,6 +2552,9 @@
           "$ref": "#/$defs/Flow"
         },
         {
+          "$ref": "#/$defs/FlowMemoryConfig"
+        },
+        {
           "$ref": "#/$defs/FlowNode"
         },
         {
@@ -2312,10 +2576,22 @@
           "$ref": "#/$defs/MapNode"
         },
         {
+          "$ref": "#/$defs/MemoryConfig"
+        },
+        {
+          "$ref": "#/$defs/MemoryStore"
+        },
+        {
+          "$ref": "#/$defs/MemoryStoreToolSpec"
+        },
+        {
           "$ref": "#/$defs/Node"
         },
         {
           "$ref": "#/$defs/OciAgent"
+        },
+        {
+          "$ref": "#/$defs/OracleAgentMemoryStore"
         },
         {
           "$ref": "#/$defs/OutputMessageNode"
@@ -2346,6 +2622,9 @@
         },
         {
           "$ref": "#/$defs/Tool"
+        },
+        {
+          "$ref": "#/$defs/ToolFromToolBox"
         },
         {
           "$ref": "#/$defs/ToolNode"
@@ -2789,6 +3068,17 @@
       "type": "object",
       "x-abstract-component": false
     },
+    "BaseEmbedderConfig": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/OciGenAiEmbedder"
+        },
+        {
+          "$ref": "#/$defs/RemoteEmbedder"
+        }
+      ],
+      "x-abstract-component": true
+    },
     "BaseEndNode": {
       "additionalProperties": false,
       "description": "End nodes denote the end of the execution of a flow.\n\nThere might be several end nodes in a flow, in which case the executor of the flow\nshould be able to track which one was reached and pass that back to the caller.\n\n- **Inputs**\n    The list of inputs of the step. If both input and output properties are specified they\n    must be an exact match\n\n    If None is given, ``pyagentspec`` copies the outputs provided, if any. Otherwise, no input is exposed.\n- **Outputs**\n    The list of outputs that should be exposed by the flow. If both input and output properties\n    are specified they must be an exact match\n\n    If None is given, ``pyagentspec`` copies the inputs provided, if any. Otherwise, no output is exposed.\n- **Branches**\n    None.\n\nExamples\n--------\n>>> from pyagentspec.agent import Agent\n>>> from pyagentspec.flows.edges import ControlFlowEdge, DataFlowEdge\n>>> from pyagentspec.flows.flow import Flow\n>>> from pyagentspec.flows.nodes import AgentNode, BranchingNode, StartNode, EndNode\n>>> from pyagentspec.property import Property\n>>> languages_to_branch_name = {\n...     \"english\": \"ENGLISH\",\n...     \"spanish\": \"SPANISH\",\n...     \"italian\": \"ITALIAN\",\n... }\n>>> language_property = Property(\n...     json_schema={\"title\": \"language\", \"type\": \"string\"}\n... )\n>>> agent = Agent(\n...     name=\"Language detector agent\",\n...     llm_config=llm_config,\n...     system_prompt=(\n...         \"Your task is to understand the language spoken by the user.\"\n...         \"Please output only the language in lowercase and submit.\"\n...     ),\n...     outputs=[language_property],\n... )\n>>> start_node = StartNode(name=\"start\")\n>>> english_end_node = EndNode(\n...     name=\"english end\", branch_name=languages_to_branch_name[\"english\"]\n... )\n>>> spanish_end_node = EndNode(\n...     name=\"spanish end\", branch_name=languages_to_branch_name[\"spanish\"]\n... )\n>>> italian_end_node = EndNode(\n...     name=\"italian end\", branch_name=languages_to_branch_name[\"italian\"]\n... )\n>>> unknown_end_node = EndNode(name=\"unknown language end\", branch_name=\"unknown\")\n>>> branching_node = BranchingNode(\n...     name=\"language check\",\n...     mapping=languages_to_branch_name,\n...     inputs=[language_property]\n... )\n>>> agent_node = AgentNode(\n...     name=\"User input agent node\",\n...     agent=agent,\n... )\n>>> assistant = Flow(\n...     name=\"Check access flow\",\n...     start_node=start_node,\n...     nodes=[\n...         start_node,\n...         agent_node,\n...         branching_node,\n...         english_end_node,\n...         spanish_end_node,\n...         italian_end_node,\n...         unknown_end_node,\n...     ],\n...     control_flow_connections=[\n...         ControlFlowEdge(\n...             name=\"start_to_agent\", from_node=start_node, to_node=agent_node\n...         ),\n...         ControlFlowEdge(\n...             name=\"agent_to_branching\", from_node=agent_node, to_node=branching_node\n...         ),\n...         ControlFlowEdge(\n...             name=\"branching_to_english_end\",\n...             from_node=branching_node,\n...             from_branch=languages_to_branch_name[\"english\"],\n...             to_node=english_end_node,\n...         ),\n...         ControlFlowEdge(\n...             name=\"branching_to_spanish_end\",\n...             from_node=branching_node,\n...             from_branch=languages_to_branch_name[\"spanish\"],\n...             to_node=spanish_end_node,\n...         ),\n...         ControlFlowEdge(\n...             name=\"branching_to_italian_end\",\n...             from_node=branching_node,\n...             from_branch=languages_to_branch_name[\"italian\"],\n...             to_node=italian_end_node,\n...         ),\n...         ControlFlowEdge(\n...             name=\"branching_to_unknown_end\",\n...             from_node=branching_node,\n...             from_branch=BranchingNode.DEFAULT_BRANCH,\n...             to_node=unknown_end_node,\n...         ),\n...     ],\n...     data_flow_connections=[\n...         DataFlowEdge(\n...             name=\"language_edge\",\n...             source_node=agent_node,\n...             source_output=\"language\",\n...             destination_node=branching_node,\n...             destination_input=\"language\",\n...         ),\n...     ],\n... )",
@@ -2979,6 +3269,21 @@
           "default": null,
           "title": "Data Flow Connections"
         },
+        "memory": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/FlowMemoryConfig"
+            },
+            {
+              "$ref": "#/$defs/MemoryStore"
+            }
+          ],
+          "default": null,
+          "title": "Memory"
+        },
         "$referenced_components": {
           "$ref": "#/$defs/ReferencedComponents"
         },
@@ -2993,6 +3298,107 @@
         "start_node"
       ],
       "title": "Flow",
+      "type": "object",
+      "x-abstract-component": false
+    },
+    "BaseFlowMemoryConfig": {
+      "additionalProperties": false,
+      "description": "Configure recording and memory outputs for a flow.\n\nThe start node must include the attachment's inputs and may expose any subset of the\nselected memory outputs for downstream data edges.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "metadata": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Metadata"
+        },
+        "inputs": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Property"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Inputs"
+        },
+        "outputs": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Property"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outputs"
+        },
+        "memory_store": {
+          "$ref": "#/$defs/MemoryStore"
+        },
+        "memory_store_config": {
+          "additionalProperties": true,
+          "title": "Memory Store Config",
+          "type": "object"
+        },
+        "scope_property_bindings": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Scope Property Bindings",
+          "type": "object"
+        },
+        "auto_sync": {
+          "default": true,
+          "title": "Auto Sync",
+          "type": "boolean"
+        },
+        "$referenced_components": {
+          "$ref": "#/$defs/ReferencedComponents"
+        },
+        "component_type": {
+          "const": "FlowMemoryConfig"
+        }
+      },
+      "required": [
+        "memory_store",
+        "name"
+      ],
+      "title": "FlowMemoryConfig",
       "type": "object",
       "x-abstract-component": false
     },
@@ -4364,6 +4770,175 @@
       "type": "object",
       "x-abstract-component": false
     },
+    "BaseMemoryConfig": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AgentMemoryConfig"
+        },
+        {
+          "$ref": "#/$defs/FlowMemoryConfig"
+        }
+      ],
+      "x-abstract-component": true
+    },
+    "BaseMemoryStore": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/OracleAgentMemoryStore"
+        }
+      ],
+      "x-abstract-component": true
+    },
+    "BaseMemoryStoreToolBox": {
+      "additionalProperties": false,
+      "description": "Expose selected operations of a memory store as tools.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "metadata": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Metadata"
+        },
+        "requires_confirmation": {
+          "default": false,
+          "title": "Requires Confirmation",
+          "type": "boolean"
+        },
+        "memory_store": {
+          "$ref": "#/$defs/MemoryStore"
+        },
+        "tool_filter": {
+          "anyOf": [
+            {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "$ref": "#/$defs/MemoryStoreToolSpec"
+                  }
+                ]
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tool Filter"
+        },
+        "$referenced_components": {
+          "$ref": "#/$defs/ReferencedComponents"
+        },
+        "component_type": {
+          "const": "MemoryStoreToolBox"
+        }
+      },
+      "required": [
+        "memory_store",
+        "name"
+      ],
+      "title": "MemoryStoreToolBox",
+      "type": "object",
+      "x-abstract-component": false
+    },
+    "BaseMemoryStoreToolSpec": {
+      "additionalProperties": false,
+      "description": "Select a memory operation by name and declare its signature.\n\nThe runtime checks that the declared inputs and outputs match the discovered tool and\npreserve its constraints. Use a string in the tool filter to select an operation by name.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "metadata": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Metadata"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "title": "Inputs",
+          "type": "array"
+        },
+        "outputs": {
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "title": "Outputs",
+          "type": "array"
+        },
+        "requires_confirmation": {
+          "default": false,
+          "title": "Requires Confirmation",
+          "type": "boolean"
+        },
+        "$referenced_components": {
+          "$ref": "#/$defs/ReferencedComponents"
+        },
+        "component_type": {
+          "const": "MemoryStoreToolSpec"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "MemoryStoreToolSpec",
+      "type": "object",
+      "x-abstract-component": false
+    },
     "BaseMessageSummarizationTransform": {
       "additionalProperties": false,
       "description": "Summarizes oversized messages using an LLM and optionally caches summaries.\n\nThis is useful for long conversations where the context can become too large for the LLM to handle.\n\nExamples\n--------\n>>> from pyagentspec.transforms import MessageSummarizationTransform\n>>> summarization_transform = MessageSummarizationTransform(\n...     name=\"message-summarizer\",\n...     llm=llm_config,\n...     max_message_size=30_000\n... )",
@@ -5327,6 +5902,95 @@
       "type": "object",
       "x-abstract-component": false
     },
+    "BaseOciGenAiEmbedder": {
+      "additionalProperties": false,
+      "description": "Configure calls to a text embedding model hosted by OCI Generative AI.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "metadata": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Metadata"
+        },
+        "default_generation_parameters": {
+          "additionalProperties": true,
+          "title": "Default Generation Parameters",
+          "type": "object"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "compartment_id": {
+          "title": "Compartment Id",
+          "type": "string"
+        },
+        "client_config": {
+          "$ref": "#/$defs/OciClientConfig"
+        },
+        "serving_mode": {
+          "default": "ON_DEMAND",
+          "enum": [
+            "DEDICATED",
+            "ON_DEMAND"
+          ],
+          "title": "Serving Mode",
+          "type": "string"
+        },
+        "retry_policy": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/RetryPolicy"
+            }
+          ],
+          "default": null
+        },
+        "$referenced_components": {
+          "$ref": "#/$defs/ReferencedComponents"
+        },
+        "component_type": {
+          "const": "OciGenAiEmbedder"
+        }
+      },
+      "required": [
+        "client_config",
+        "compartment_id",
+        "model_id",
+        "name"
+      ],
+      "title": "OciGenAiEmbedder",
+      "type": "object",
+      "x-abstract-component": false
+    },
     "BaseOllamaConfig": {
       "additionalProperties": false,
       "description": "Class to configure a connection to a local model ran with Ollama.\n\nRequires to specify the url and port at which the model is running.",
@@ -5761,6 +6425,137 @@
         "name"
       ],
       "title": "OpenAiConfig",
+      "type": "object",
+      "x-abstract-component": false
+    },
+    "BaseOracleAgentMemoryStore": {
+      "additionalProperties": false,
+      "description": "Connect to a named Oracle Agent Memory store in Oracle Database.\n\nThe store records messages and extracts memories scoped by user, agent, and thread.\nIt exposes the formatted context card and conversation summary. Its default agent tools\nare ``search`` and ``add_memory``. The default toolbox also includes ``get_context_card``\nand ``get_summary``.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "metadata": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Metadata"
+        },
+        "inputs": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Property"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Inputs"
+        },
+        "outputs": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Property"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outputs"
+        },
+        "scope_properties": {
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "title": "Scope Properties",
+          "type": "array"
+        },
+        "default_memory_store_config": {
+          "additionalProperties": true,
+          "title": "Default Memory Store Config",
+          "type": "object"
+        },
+        "memory_store_id": {
+          "minLength": 1,
+          "title": "Memory Store Id",
+          "type": "string"
+        },
+        "connection_config": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/OracleDatabaseConnectionConfig"
+            }
+          ],
+          "default": null
+        },
+        "embedder_config": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/EmbedderConfig"
+            }
+          ],
+          "default": null
+        },
+        "llm_config": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/LlmConfig"
+            }
+          ],
+          "default": null
+        },
+        "$referenced_components": {
+          "$ref": "#/$defs/ReferencedComponents"
+        },
+        "component_type": {
+          "const": "OracleAgentMemoryStore"
+        }
+      },
+      "required": [
+        "memory_store_id",
+        "name"
+      ],
+      "title": "OracleAgentMemoryStore",
       "type": "object",
       "x-abstract-component": false
     },
@@ -6209,6 +7004,94 @@
         }
       ],
       "x-abstract-component": true
+    },
+    "BaseRemoteEmbedder": {
+      "additionalProperties": false,
+      "description": "Configuration for an embedding service accessed through a remote endpoint.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "metadata": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Metadata"
+        },
+        "default_generation_parameters": {
+          "additionalProperties": true,
+          "title": "Default Generation Parameters",
+          "type": "object"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "model_id": {
+          "title": "Model Id",
+          "type": "string"
+        },
+        "api_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Api Key"
+        },
+        "retry_policy": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "#/$defs/RetryPolicy"
+            }
+          ],
+          "default": null
+        },
+        "$referenced_components": {
+          "$ref": "#/$defs/ReferencedComponents"
+        },
+        "component_type": {
+          "const": "RemoteEmbedder"
+        }
+      },
+      "required": [
+        "model_id",
+        "name",
+        "url"
+      ],
+      "title": "RemoteEmbedder",
+      "type": "object",
+      "x-abstract-component": false
     },
     "BaseRemoteTool": {
       "additionalProperties": false,
@@ -6805,7 +7688,7 @@
     },
     "BaseStartNode": {
       "additionalProperties": false,
-      "description": "Start nodes denote the start of the execution of a flow.\n\n- **Inputs**\n    The list of inputs that should be the inputs of the flow. If both input and output\n    properties are specified they must be an exact match\n\n    If None is given, ``pyagentspec`` copies the outputs provided, if any. Otherwise, no input is exposed.\n- **Outputs**\n    The list of outputs of the step. If both input and output properties are specified they\n    must be an exact match\n\n    If None is given, ``pyagentspec`` copies the inputs provided, if any. Otherwise, no output is exposed.\n- **Branches**\n    One, the default next.\n\nExamples\n--------\n>>> from pyagentspec.property import Property\n>>> from pyagentspec.flows.edges import ControlFlowEdge, DataFlowEdge\n>>> from pyagentspec.flows.flow import Flow\n>>> from pyagentspec.flows.nodes import EndNode, LlmNode, StartNode\n>>> user_question_property = Property(\n...     json_schema=dict(\n...         title=\"user_question\",\n...         description=\"The user question.\",\n...         type=\"string\",\n...     )\n... )\n>>> answer_property = Property(json_schema=dict(title=\"answer\", type=\"string\"))\n>>> start_node = StartNode(name=\"start\", inputs=[user_question_property])\n>>> end_node = EndNode(name=\"end\", outputs=[answer_property])\n>>> llm_node = LlmNode(\n...     name=\"llm node\",\n...     prompt_template=\"Answer the user question: {{user_question}}\",\n...     llm_config=llm_config,\n... )\n>>> flow = Flow(\n...     name=\"flow\",\n...     start_node=start_node,\n...     nodes=[start_node, llm_node, end_node],\n...     control_flow_connections=[\n...         ControlFlowEdge(name=\"start_to_llm\", from_node=start_node, to_node=llm_node),\n...         ControlFlowEdge(name=\"llm_to_end\", from_node=llm_node, to_node=end_node),\n...     ],\n...     data_flow_connections=[\n...         DataFlowEdge(\n...             name=\"query_edge\",\n...             source_node=start_node,\n...             source_output=\"user_question\",\n...             destination_node=llm_node,\n...             destination_input=\"user_question\",\n...         ),\n...         DataFlowEdge(\n...             name=\"answer_edge\",\n...             source_node=llm_node,\n...             source_output=\"generated_text\",\n...             destination_node=end_node,\n...             destination_input=\"answer\"\n...         ),\n...     ],\n... )",
+      "description": "Start nodes denote the start of the execution of a flow.\n\n- **Inputs**\n    The list of inputs that should be the inputs of the flow.\n\n    If None is given, ``pyagentspec`` copies the outputs provided, if any. Otherwise, no input is exposed.\n- **Outputs**\n    All inputs forwarded unchanged, optionally with a subset of the outputs supplied by\n    the flow's memory configuration. Data flow edges can use these outputs.\n\n    If None is given, ``pyagentspec`` forwards the inputs. Declare memory outputs explicitly.\n- **Branches**\n    One, the default next.\n\nExamples\n--------\n>>> from pyagentspec.property import Property\n>>> from pyagentspec.flows.edges import ControlFlowEdge, DataFlowEdge\n>>> from pyagentspec.flows.flow import Flow\n>>> from pyagentspec.flows.nodes import EndNode, LlmNode, StartNode\n>>> user_question_property = Property(\n...     json_schema=dict(\n...         title=\"user_question\",\n...         description=\"The user question.\",\n...         type=\"string\",\n...     )\n... )\n>>> answer_property = Property(json_schema=dict(title=\"answer\", type=\"string\"))\n>>> start_node = StartNode(name=\"start\", inputs=[user_question_property])\n>>> end_node = EndNode(name=\"end\", outputs=[answer_property])\n>>> llm_node = LlmNode(\n...     name=\"llm node\",\n...     prompt_template=\"Answer the user question: {{user_question}}\",\n...     llm_config=llm_config,\n... )\n>>> flow = Flow(\n...     name=\"flow\",\n...     start_node=start_node,\n...     nodes=[start_node, llm_node, end_node],\n...     control_flow_connections=[\n...         ControlFlowEdge(name=\"start_to_llm\", from_node=start_node, to_node=llm_node),\n...         ControlFlowEdge(name=\"llm_to_end\", from_node=llm_node, to_node=end_node),\n...     ],\n...     data_flow_connections=[\n...         DataFlowEdge(\n...             name=\"query_edge\",\n...             source_node=start_node,\n...             source_output=\"user_question\",\n...             destination_node=llm_node,\n...             destination_input=\"user_question\",\n...         ),\n...         DataFlowEdge(\n...             name=\"answer_edge\",\n...             source_node=llm_node,\n...             source_output=\"generated_text\",\n...             destination_node=end_node,\n...             destination_input=\"answer\"\n...         ),\n...     ],\n... )",
       "properties": {
         "id": {
           "title": "Id",
@@ -7573,6 +8456,9 @@
         },
         {
           "$ref": "#/$defs/ServerTool"
+        },
+        {
+          "$ref": "#/$defs/ToolFromToolBox"
         }
       ],
       "x-abstract-component": true
@@ -7581,9 +8467,107 @@
       "anyOf": [
         {
           "$ref": "#/$defs/MCPToolBox"
+        },
+        {
+          "$ref": "#/$defs/MemoryStoreToolBox"
         }
       ],
       "x-abstract-component": true
+    },
+    "BaseToolFromToolBox": {
+      "additionalProperties": false,
+      "description": "Select a named toolbox tool for use as a standalone tool, including in a ToolNode.\n\nPyAgentSpec fills in omitted inputs and outputs from the toolbox's known tool definition.\nIf the toolbox cannot provide a signature, supply both lists explicitly. Use an empty\nlist to declare zero inputs or outputs. Explicit lists are kept as supplied and the\nexported tool includes both lists for flow wiring.\n\nThe runtime discovers the tool, checks its signature, and applies confirmation requirements.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "metadata": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Metadata"
+        },
+        "inputs": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Property"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Inputs"
+        },
+        "outputs": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Property"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outputs"
+        },
+        "requires_confirmation": {
+          "default": false,
+          "title": "Requires Confirmation",
+          "type": "boolean"
+        },
+        "toolbox": {
+          "$ref": "#/$defs/ToolBox"
+        },
+        "tool_name": {
+          "minLength": 1,
+          "title": "Tool Name",
+          "type": "string"
+        },
+        "$referenced_components": {
+          "$ref": "#/$defs/ReferencedComponents"
+        },
+        "component_type": {
+          "const": "ToolFromToolBox"
+        }
+      },
+      "required": [
+        "name",
+        "tool_name",
+        "toolbox"
+      ],
+      "title": "ToolFromToolBox",
+      "type": "object",
+      "x-abstract-component": false
     },
     "BaseToolNode": {
       "additionalProperties": false,
@@ -7842,6 +8826,9 @@
             "$ref": "#/$defs/BaseAgent"
           },
           {
+            "$ref": "#/$defs/BaseAgentMemoryConfig"
+          },
+          {
             "$ref": "#/$defs/BaseAgentNode"
           },
           {
@@ -7890,10 +8877,16 @@
             "$ref": "#/$defs/BaseDbmsVectorChainLlmConfig"
           },
           {
+            "$ref": "#/$defs/BaseEmbedderConfig"
+          },
+          {
             "$ref": "#/$defs/BaseEndNode"
           },
           {
             "$ref": "#/$defs/BaseFlow"
+          },
+          {
+            "$ref": "#/$defs/BaseFlowMemoryConfig"
           },
           {
             "$ref": "#/$defs/BaseFlowNode"
@@ -7941,6 +8934,18 @@
             "$ref": "#/$defs/BaseMapNode"
           },
           {
+            "$ref": "#/$defs/BaseMemoryConfig"
+          },
+          {
+            "$ref": "#/$defs/BaseMemoryStore"
+          },
+          {
+            "$ref": "#/$defs/BaseMemoryStoreToolBox"
+          },
+          {
+            "$ref": "#/$defs/BaseMemoryStoreToolSpec"
+          },
+          {
             "$ref": "#/$defs/BaseMessageSummarizationTransform"
           },
           {
@@ -7977,6 +8982,9 @@
             "$ref": "#/$defs/BaseOciGenAiConfig"
           },
           {
+            "$ref": "#/$defs/BaseOciGenAiEmbedder"
+          },
+          {
             "$ref": "#/$defs/BaseOllamaConfig"
           },
           {
@@ -7984,6 +8992,9 @@
           },
           {
             "$ref": "#/$defs/BaseOpenAiConfig"
+          },
+          {
+            "$ref": "#/$defs/BaseOracleAgentMemoryStore"
           },
           {
             "$ref": "#/$defs/BaseOracleDatabaseConnectionConfig"
@@ -8008,6 +9019,9 @@
           },
           {
             "$ref": "#/$defs/BaseRemoteAgent"
+          },
+          {
+            "$ref": "#/$defs/BaseRemoteEmbedder"
           },
           {
             "$ref": "#/$defs/BaseRemoteTool"
@@ -8053,6 +9067,9 @@
           },
           {
             "$ref": "#/$defs/BaseToolBox"
+          },
+          {
+            "$ref": "#/$defs/BaseToolFromToolBox"
           },
           {
             "$ref": "#/$defs/BaseToolNode"
@@ -8128,6 +9145,21 @@
       "anyOf": [
         {
           "$ref": "#/$defs/BaseAgent"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ],
+      "properties": {
+        "agentspec_version": {
+          "$ref": "#/$defs/AgentSpecVersionEnum"
+        }
+      }
+    },
+    "VersionedAgentMemoryConfig": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseAgentMemoryConfig"
         },
         {
           "$ref": "#/$defs/ComponentReference"
@@ -8364,6 +9396,21 @@
         }
       }
     },
+    "VersionedEmbedderConfig": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseEmbedderConfig"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ],
+      "properties": {
+        "agentspec_version": {
+          "$ref": "#/$defs/AgentSpecVersionEnum"
+        }
+      }
+    },
     "VersionedEndNode": {
       "anyOf": [
         {
@@ -8383,6 +9430,21 @@
       "anyOf": [
         {
           "$ref": "#/$defs/BaseFlow"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ],
+      "properties": {
+        "agentspec_version": {
+          "$ref": "#/$defs/AgentSpecVersionEnum"
+        }
+      }
+    },
+    "VersionedFlowMemoryConfig": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseFlowMemoryConfig"
         },
         {
           "$ref": "#/$defs/ComponentReference"
@@ -8619,6 +9681,66 @@
         }
       }
     },
+    "VersionedMemoryConfig": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseMemoryConfig"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ],
+      "properties": {
+        "agentspec_version": {
+          "$ref": "#/$defs/AgentSpecVersionEnum"
+        }
+      }
+    },
+    "VersionedMemoryStore": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseMemoryStore"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ],
+      "properties": {
+        "agentspec_version": {
+          "$ref": "#/$defs/AgentSpecVersionEnum"
+        }
+      }
+    },
+    "VersionedMemoryStoreToolBox": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseMemoryStoreToolBox"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ],
+      "properties": {
+        "agentspec_version": {
+          "$ref": "#/$defs/AgentSpecVersionEnum"
+        }
+      }
+    },
+    "VersionedMemoryStoreToolSpec": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseMemoryStoreToolSpec"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ],
+      "properties": {
+        "agentspec_version": {
+          "$ref": "#/$defs/AgentSpecVersionEnum"
+        }
+      }
+    },
     "VersionedMessageSummarizationTransform": {
       "anyOf": [
         {
@@ -8784,6 +9906,21 @@
         }
       }
     },
+    "VersionedOciGenAiEmbedder": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseOciGenAiEmbedder"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ],
+      "properties": {
+        "agentspec_version": {
+          "$ref": "#/$defs/AgentSpecVersionEnum"
+        }
+      }
+    },
     "VersionedOllamaConfig": {
       "anyOf": [
         {
@@ -8818,6 +9955,21 @@
       "anyOf": [
         {
           "$ref": "#/$defs/BaseOpenAiConfig"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ],
+      "properties": {
+        "agentspec_version": {
+          "$ref": "#/$defs/AgentSpecVersionEnum"
+        }
+      }
+    },
+    "VersionedOracleAgentMemoryStore": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseOracleAgentMemoryStore"
         },
         {
           "$ref": "#/$defs/ComponentReference"
@@ -8908,6 +10060,21 @@
       "anyOf": [
         {
           "$ref": "#/$defs/BaseRemoteAgent"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ],
+      "properties": {
+        "agentspec_version": {
+          "$ref": "#/$defs/AgentSpecVersionEnum"
+        }
+      }
+    },
+    "VersionedRemoteEmbedder": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseRemoteEmbedder"
         },
         {
           "$ref": "#/$defs/ComponentReference"
@@ -9144,6 +10311,21 @@
         }
       }
     },
+    "VersionedToolFromToolBox": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BaseToolFromToolBox"
+        },
+        {
+          "$ref": "#/$defs/ComponentReference"
+        }
+      ],
+      "properties": {
+        "agentspec_version": {
+          "$ref": "#/$defs/AgentSpecVersionEnum"
+        }
+      }
+    },
     "VersionedToolNode": {
       "anyOf": [
         {
@@ -9205,6 +10387,9 @@
       "$ref": "#/$defs/VersionedAgent"
     },
     {
+      "$ref": "#/$defs/VersionedAgentMemoryConfig"
+    },
+    {
       "$ref": "#/$defs/VersionedAgentNode"
     },
     {
@@ -9253,10 +10438,16 @@
       "$ref": "#/$defs/VersionedDbmsVectorChainLlmConfig"
     },
     {
+      "$ref": "#/$defs/VersionedEmbedderConfig"
+    },
+    {
       "$ref": "#/$defs/VersionedEndNode"
     },
     {
       "$ref": "#/$defs/VersionedFlow"
+    },
+    {
+      "$ref": "#/$defs/VersionedFlowMemoryConfig"
     },
     {
       "$ref": "#/$defs/VersionedFlowNode"
@@ -9304,6 +10495,18 @@
       "$ref": "#/$defs/VersionedMapNode"
     },
     {
+      "$ref": "#/$defs/VersionedMemoryConfig"
+    },
+    {
+      "$ref": "#/$defs/VersionedMemoryStore"
+    },
+    {
+      "$ref": "#/$defs/VersionedMemoryStoreToolBox"
+    },
+    {
+      "$ref": "#/$defs/VersionedMemoryStoreToolSpec"
+    },
+    {
       "$ref": "#/$defs/VersionedMessageSummarizationTransform"
     },
     {
@@ -9337,6 +10540,9 @@
       "$ref": "#/$defs/VersionedOciGenAiConfig"
     },
     {
+      "$ref": "#/$defs/VersionedOciGenAiEmbedder"
+    },
+    {
       "$ref": "#/$defs/VersionedOllamaConfig"
     },
     {
@@ -9344,6 +10550,9 @@
     },
     {
       "$ref": "#/$defs/VersionedOpenAiConfig"
+    },
+    {
+      "$ref": "#/$defs/VersionedOracleAgentMemoryStore"
     },
     {
       "$ref": "#/$defs/VersionedOracleDatabaseDatastore"
@@ -9362,6 +10571,9 @@
     },
     {
       "$ref": "#/$defs/VersionedRemoteAgent"
+    },
+    {
+      "$ref": "#/$defs/VersionedRemoteEmbedder"
     },
     {
       "$ref": "#/$defs/VersionedRemoteTool"
@@ -9407,6 +10619,9 @@
     },
     {
       "$ref": "#/$defs/VersionedToolBox"
+    },
+    {
+      "$ref": "#/$defs/VersionedToolFromToolBox"
     },
     {
       "$ref": "#/$defs/VersionedToolNode"
