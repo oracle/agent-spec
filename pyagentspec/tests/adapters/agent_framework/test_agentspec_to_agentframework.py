@@ -141,11 +141,12 @@ def test_remote_tool_with_agent(weather_agent_remote_tool: str) -> None:
     agent = AgentSpecLoader().load_yaml(weather_agent_remote_tool)
     assert isinstance(agent, Agent)
 
-    result = anyio.run(agent.run, "What is the weather like in Agadir?")
-    contents = result.messages[-1].contents
-    assert len(contents) > 0
-    last_content = contents[-1]
-    assert all(x in last_content.text.lower() for x in ("agadir", "sunny"))
+    result = anyio.run(
+        agent.run,
+        "Call get_weather for Agadir. After the tool responds, tell me the city and the weather value it returned.",
+    )
+    response = result.messages[-1].text
+    assert all(word in response.lower() for word in ("agadir", "sunny")), response
 
 
 def test_server_tool_requires_confirmation_with_agent(
