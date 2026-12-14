@@ -10,7 +10,7 @@ from .agentmemoryconfig import AgentMemoryConfig
 from .flowmemoryconfig import FlowMemoryConfig
 from .memoryconfig import MemoryConfig
 from .memorystore import MemoryStore
-from .oracle import OracleAgentMemoryStore
+from .oraclememorystore import OracleAgentMemoryStore
 from .tools import MemoryStoreToolBox, MemoryStoreToolSpec
 
 __all__ = [
