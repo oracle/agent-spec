@@ -1228,34 +1228,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "agent_url": {
           "title": "Agent Url",
@@ -1281,8 +1265,11 @@
       },
       "required": [
         "agent_url",
+        "component_type",
         "connection_config",
-        "name"
+        "inputs",
+        "name",
+        "outputs"
       ],
       "title": "A2AAgent",
       "type": "object",
@@ -1404,6 +1391,7 @@
         }
       },
       "required": [
+        "component_type",
         "name"
       ],
       "title": "A2AConnectionConfig",
@@ -1447,34 +1435,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "llm_config": {
           "$ref": "#/$defs/LlmConfig"
@@ -1542,8 +1514,11 @@
         }
       },
       "required": [
+        "component_type",
+        "inputs",
         "llm_config",
         "name",
+        "outputs",
         "system_prompt"
       ],
       "title": "Agent",
@@ -1587,34 +1562,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "memory_store": {
           "$ref": "#/$defs/MemoryStore"
@@ -1666,8 +1625,11 @@
         }
       },
       "required": [
+        "component_type",
+        "inputs",
         "memory_store",
-        "name"
+        "name",
+        "outputs"
       ],
       "title": "AgentMemoryConfig",
       "type": "object",
@@ -1710,34 +1672,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "branches": {
           "items": {
@@ -1758,7 +1704,10 @@
       },
       "required": [
         "agent",
-        "name"
+        "component_type",
+        "inputs",
+        "name",
+        "outputs"
       ],
       "title": "AgentNode",
       "type": "object",
@@ -1801,34 +1750,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "additional_instructions": {
           "anyOf": [
@@ -1877,7 +1810,10 @@
         }
       },
       "required": [
-        "name"
+        "component_type",
+        "inputs",
+        "name",
+        "outputs"
       ],
       "title": "AgentSpecializationParameters",
       "type": "object",
@@ -1949,34 +1885,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "branches": {
           "items": {
@@ -2067,8 +1987,11 @@
         }
       },
       "required": [
+        "component_type",
         "http_method",
+        "inputs",
         "name",
+        "outputs",
         "url"
       ],
       "title": "ApiNode",
@@ -2120,34 +2043,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "branches": {
           "items": {
@@ -2171,8 +2078,11 @@
         }
       },
       "required": [
+        "component_type",
+        "inputs",
         "mapping",
-        "name"
+        "name",
+        "outputs"
       ],
       "title": "BranchingNode",
       "type": "object",
@@ -2215,34 +2125,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "requires_confirmation": {
           "default": false,
@@ -2304,7 +2198,10 @@
         }
       },
       "required": [
+        "component_type",
+        "inputs",
         "name",
+        "outputs",
         "tool_type"
       ],
       "title": "BuiltinTool",
@@ -2348,34 +2245,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "branches": {
           "items": {
@@ -2395,7 +2276,10 @@
         }
       },
       "required": [
+        "component_type",
+        "inputs",
         "name",
+        "outputs",
         "subflow"
       ],
       "title": "CatchExceptionNode",
@@ -2439,34 +2323,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "requires_confirmation": {
           "default": false,
@@ -2481,7 +2349,10 @@
         }
       },
       "required": [
-        "name"
+        "component_type",
+        "inputs",
+        "name",
+        "outputs"
       ],
       "title": "ClientTool",
       "type": "object",
@@ -2694,6 +2565,7 @@
         }
       },
       "required": [
+        "component_type",
         "from_node",
         "name",
         "to_node"
@@ -2839,6 +2711,7 @@
         }
       },
       "required": [
+        "component_type",
         "llm",
         "name"
       ],
@@ -2904,6 +2777,7 @@
         }
       },
       "required": [
+        "component_type",
         "destination_input",
         "destination_node",
         "name",
@@ -3059,6 +2933,7 @@
         }
       },
       "required": [
+        "component_type",
         "model_id",
         "name",
         "provider",
@@ -3116,34 +2991,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "branches": {
           "items": {
@@ -3165,7 +3024,10 @@
         }
       },
       "required": [
-        "name"
+        "component_type",
+        "inputs",
+        "name",
+        "outputs"
       ],
       "title": "EndNode",
       "type": "object",
@@ -3208,34 +3070,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "start_node": {
           "$ref": "#/$defs/Node"
@@ -3292,9 +3138,12 @@
         }
       },
       "required": [
+        "component_type",
         "control_flow_connections",
+        "inputs",
         "name",
         "nodes",
+        "outputs",
         "start_node"
       ],
       "title": "Flow",
@@ -3338,34 +3187,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "memory_store": {
           "$ref": "#/$defs/MemoryStore"
@@ -3395,8 +3228,11 @@
         }
       },
       "required": [
+        "component_type",
+        "inputs",
         "memory_store",
-        "name"
+        "name",
+        "outputs"
       ],
       "title": "FlowMemoryConfig",
       "type": "object",
@@ -3439,34 +3275,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "branches": {
           "items": {
@@ -3486,7 +3306,10 @@
         }
       },
       "required": [
+        "component_type",
+        "inputs",
         "name",
+        "outputs",
         "subflow"
       ],
       "title": "FlowNode",
@@ -3549,6 +3372,7 @@
         }
       },
       "required": [
+        "component_type",
         "name"
       ],
       "title": "GeminiAIStudioAuthConfig",
@@ -3694,6 +3518,7 @@
       },
       "required": [
         "auth",
+        "component_type",
         "model_id",
         "name"
       ],
@@ -3778,6 +3603,7 @@
         }
       },
       "required": [
+        "component_type",
         "name"
       ],
       "title": "GeminiVertexAIAuthConfig",
@@ -3835,6 +3661,7 @@
         }
       },
       "required": [
+        "component_type",
         "datastore_schema",
         "name"
       ],
@@ -3879,34 +3706,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "branches": {
           "items": {
@@ -3935,7 +3746,10 @@
         }
       },
       "required": [
-        "name"
+        "component_type",
+        "inputs",
+        "name",
+        "outputs"
       ],
       "title": "InputMessageNode",
       "type": "object",
@@ -4094,6 +3908,7 @@
             }
           },
           "required": [
+            "component_type",
             "model_id",
             "name"
           ],
@@ -4140,34 +3955,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "branches": {
           "items": {
@@ -4191,8 +3990,11 @@
         }
       },
       "required": [
+        "component_type",
+        "inputs",
         "llm_config",
         "name",
+        "outputs",
         "prompt_template"
       ],
       "title": "LlmNode",
@@ -4236,34 +4038,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "requires_confirmation": {
           "default": false,
@@ -4293,7 +4079,10 @@
       },
       "required": [
         "client_transport",
-        "name"
+        "component_type",
+        "inputs",
+        "name",
+        "outputs"
       ],
       "title": "MCPTool",
       "type": "object",
@@ -4385,6 +4174,7 @@
       },
       "required": [
         "client_transport",
+        "component_type",
         "name"
       ],
       "title": "MCPToolBox",
@@ -4428,34 +4218,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "requires_confirmation": {
           "default": false,
@@ -4470,7 +4244,10 @@
         }
       },
       "required": [
-        "name"
+        "component_type",
+        "inputs",
+        "name",
+        "outputs"
       ],
       "title": "MCPToolSpec",
       "type": "object",
@@ -4561,6 +4338,7 @@
         }
       },
       "required": [
+        "component_type",
         "dsn",
         "name",
         "password",
@@ -4609,34 +4387,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "group_manager": {
           "$ref": "#/$defs/AgenticComponent"
@@ -4656,8 +4418,11 @@
         }
       },
       "required": [
+        "component_type",
         "group_manager",
+        "inputs",
         "name",
+        "outputs",
         "workers"
       ],
       "title": "ManagerWorkers",
@@ -4701,34 +4466,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "branches": {
           "items": {
@@ -4763,7 +4512,10 @@
         }
       },
       "required": [
+        "component_type",
+        "inputs",
         "name",
+        "outputs",
         "subflow"
       ],
       "title": "MapNode",
@@ -4863,6 +4615,7 @@
         }
       },
       "required": [
+        "component_type",
         "memory_store",
         "name"
       ],
@@ -4907,17 +4660,17 @@
           "title": "Metadata"
         },
         "inputs": {
+          "title": "Inputs",
           "items": {
             "$ref": "#/$defs/Property"
           },
-          "title": "Inputs",
           "type": "array"
         },
         "outputs": {
+          "title": "Outputs",
           "items": {
             "$ref": "#/$defs/Property"
           },
-          "title": "Outputs",
           "type": "array"
         },
         "requires_confirmation": {
@@ -4933,7 +4686,10 @@
         }
       },
       "required": [
-        "name"
+        "component_type",
+        "inputs",
+        "name",
+        "outputs"
       ],
       "title": "MemoryStoreToolSpec",
       "type": "object",
@@ -5047,6 +4803,7 @@
         }
       },
       "required": [
+        "component_type",
         "llm",
         "name"
       ],
@@ -5229,6 +4986,7 @@
         }
       },
       "required": [
+        "component_type",
         "name",
         "type"
       ],
@@ -5367,6 +5125,7 @@
       },
       "required": [
         "client",
+        "component_type",
         "name",
         "redirect_uri"
       ],
@@ -5411,34 +5170,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "agent_endpoint_id": {
           "title": "Agent Endpoint Id",
@@ -5468,7 +5211,10 @@
       "required": [
         "agent_endpoint_id",
         "client_config",
-        "name"
+        "component_type",
+        "inputs",
+        "name",
+        "outputs"
       ],
       "title": "OciAgent",
       "type": "object",
@@ -5555,6 +5301,7 @@
       "required": [
         "auth_file_location",
         "auth_profile",
+        "component_type",
         "name",
         "service_endpoint"
       ],
@@ -5616,6 +5363,7 @@
         }
       },
       "required": [
+        "component_type",
         "name",
         "service_endpoint"
       ],
@@ -5677,6 +5425,7 @@
         }
       },
       "required": [
+        "component_type",
         "name",
         "service_endpoint"
       ],
@@ -5748,6 +5497,7 @@
       "required": [
         "auth_file_location",
         "auth_profile",
+        "component_type",
         "name",
         "service_endpoint"
       ],
@@ -5895,6 +5645,7 @@
       "required": [
         "client_config",
         "compartment_id",
+        "component_type",
         "model_id",
         "name"
       ],
@@ -5984,6 +5735,7 @@
       "required": [
         "client_config",
         "compartment_id",
+        "component_type",
         "model_id",
         "name"
       ],
@@ -6135,6 +5887,7 @@
         }
       },
       "required": [
+        "component_type",
         "model_id",
         "name",
         "url"
@@ -6301,6 +6054,7 @@
             }
           },
           "required": [
+            "component_type",
             "model_id",
             "name",
             "url"
@@ -6421,6 +6175,7 @@
         }
       },
       "required": [
+        "component_type",
         "model_id",
         "name"
       ],
@@ -6465,34 +6220,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "scope_properties": {
           "items": {
@@ -6552,8 +6291,11 @@
         }
       },
       "required": [
+        "component_type",
+        "inputs",
         "memory_store_id",
-        "name"
+        "name",
+        "outputs"
       ],
       "title": "OracleAgentMemoryStore",
       "type": "object",
@@ -6624,6 +6366,7 @@
         }
       },
       "required": [
+        "component_type",
         "connection_config",
         "datastore_schema",
         "name"
@@ -6669,34 +6412,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "branches": {
           "items": {
@@ -6717,8 +6444,11 @@
         }
       },
       "required": [
+        "component_type",
+        "inputs",
         "message",
-        "name"
+        "name",
+        "outputs"
       ],
       "title": "OutputMessageNode",
       "type": "object",
@@ -6761,34 +6491,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "branches": {
           "items": {
@@ -6812,7 +6526,10 @@
         }
       },
       "required": [
-        "name"
+        "component_type",
+        "inputs",
+        "name",
+        "outputs"
       ],
       "title": "ParallelFlowNode",
       "type": "object",
@@ -6855,34 +6572,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "branches": {
           "items": {
@@ -6917,7 +6618,10 @@
         }
       },
       "required": [
+        "component_type",
+        "inputs",
         "name",
+        "outputs",
         "subflow"
       ],
       "title": "ParallelMapNode",
@@ -6986,6 +6690,7 @@
         }
       },
       "required": [
+        "component_type",
         "connection_config",
         "datastore_schema",
         "name"
@@ -7085,6 +6790,7 @@
         }
       },
       "required": [
+        "component_type",
         "model_id",
         "name",
         "url"
@@ -7130,34 +6836,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "requires_confirmation": {
           "default": false,
@@ -7246,8 +6936,11 @@
         }
       },
       "required": [
+        "component_type",
         "http_method",
+        "inputs",
         "name",
+        "outputs",
         "url"
       ],
       "title": "RemoteTool",
@@ -7379,6 +7072,7 @@
             }
           },
           "required": [
+            "component_type",
             "name",
             "url"
           ],
@@ -7505,6 +7199,7 @@
       "required": [
         "ca_file",
         "cert_file",
+        "component_type",
         "key_file",
         "name",
         "url"
@@ -7550,34 +7245,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "requires_confirmation": {
           "default": false,
@@ -7592,7 +7271,10 @@
         }
       },
       "required": [
-        "name"
+        "component_type",
+        "inputs",
+        "name",
+        "outputs"
       ],
       "title": "ServerTool",
       "type": "object",
@@ -7635,34 +7317,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "agent": {
           "$ref": "#/$defs/Agent"
@@ -7680,7 +7346,10 @@
       "required": [
         "agent",
         "agent_specialization_parameters",
-        "name"
+        "component_type",
+        "inputs",
+        "name",
+        "outputs"
       ],
       "title": "SpecializedAgent",
       "type": "object",
@@ -7723,34 +7392,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "branches": {
           "items": {
@@ -7767,7 +7420,10 @@
         }
       },
       "required": [
-        "name"
+        "component_type",
+        "inputs",
+        "name",
+        "outputs"
       ],
       "title": "StartNode",
       "type": "object",
@@ -7859,6 +7515,7 @@
       },
       "required": [
         "command",
+        "component_type",
         "name"
       ],
       "title": "StdioTransport",
@@ -7973,6 +7630,7 @@
             }
           },
           "required": [
+            "component_type",
             "name",
             "url"
           ],
@@ -8099,6 +7757,7 @@
       "required": [
         "ca_file",
         "cert_file",
+        "component_type",
         "key_file",
         "name",
         "url"
@@ -8144,34 +7803,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "first_agent": {
           "$ref": "#/$defs/AgenticComponent"
@@ -8213,8 +7856,11 @@
         }
       },
       "required": [
+        "component_type",
         "first_agent",
+        "inputs",
         "name",
+        "outputs",
         "relationships"
       ],
       "title": "Swarm",
@@ -8303,6 +7949,7 @@
             }
           },
           "required": [
+            "component_type",
             "dsn",
             "name",
             "password",
@@ -8431,6 +8078,7 @@
         }
       },
       "required": [
+        "component_type",
         "name",
         "password",
         "url",
@@ -8511,34 +8159,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "requires_confirmation": {
           "default": false,
@@ -8561,7 +8193,10 @@
         }
       },
       "required": [
+        "component_type",
+        "inputs",
         "name",
+        "outputs",
         "tool_name",
         "toolbox"
       ],
@@ -8606,34 +8241,18 @@
           "title": "Metadata"
         },
         "inputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Inputs"
+          "title": "Inputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "outputs": {
-          "anyOf": [
-            {
-              "items": {
-                "$ref": "#/$defs/Property"
-              },
-              "type": "array"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "title": "Outputs"
+          "title": "Outputs",
+          "items": {
+            "$ref": "#/$defs/Property"
+          },
+          "type": "array"
         },
         "branches": {
           "items": {
@@ -8653,7 +8272,10 @@
         }
       },
       "required": [
+        "component_type",
+        "inputs",
         "name",
+        "outputs",
         "tool"
       ],
       "title": "ToolNode",
@@ -8804,6 +8426,7 @@
         }
       },
       "required": [
+        "component_type",
         "model_id",
         "name",
         "url"

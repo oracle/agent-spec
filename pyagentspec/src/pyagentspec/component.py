@@ -33,6 +33,7 @@ from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
+    GetJsonSchemaHandler,
     PlainSerializer,
     SerializationInfo,
     TypeAdapter,
@@ -47,6 +48,7 @@ from pydantic.json_schema import (
     JsonSchemaValue,
     SkipJsonSchema,
 )
+from pydantic_core import CoreSchema
 from typing_extensions import Annotated, Self
 
 from pyagentspec.property import Property
@@ -1581,6 +1583,45 @@ class ComponentWithIO(Component, abstract=True):
 
     outputs: Optional[List["Property"]] = None
     """List of outputs exposed by this component"""
+
+    @classmethod
+    def __get_pydantic_json_schema__(
+        cls, core_schema: CoreSchema, handler: GetJsonSchemaHandler, /
+    ) -> JsonSchemaValue:
+        schema = super().__get_pydantic_json_schema__(core_schema, handler)
+        # Keep None and omission available to SDK callers who want the SDK to infer
+        # the lists. The spec received by a runtime must already contain those lists.
+        if handler.mode != "serialization":
+            return schema
+
+        # Edit the component definition so every reference to it enforces the same rule.
+        definition = handler.resolve_ref_schema(schema)
+        properties = definition.get("properties", {})
+        for name in ("inputs", "outputs"):
+            # Make the field required under the key the schema uses. With aliases
+            # enabled, requiring the Python name would leave the serialized key optional.
+            alias = cls.model_fields[name].serialization_alias
+            key = alias if alias in properties else name
+            if (field := properties.get(key)) is None:
+                continue
+
+            # Only the list itself must be non-null. Individual properties can still
+            # describe values that accept null.
+            if variants := field.get("anyOf"):
+                non_null = [part for part in variants if part.get("type") != "null"]
+                if len(non_null) == 1:
+                    field.pop("anyOf")
+                    field.update(non_null[0])
+                else:
+                    field["anyOf"] = non_null
+
+            # The runtime must receive an explicit list, including [] for zero properties,
+            # so the serialized schema carries no default for this field.
+            field.pop("default", None)
+            required = definition.setdefault("required", [])
+            if key not in required:
+                required.append(key)
+        return schema
 
     def model_post_init(self, __context: Any) -> None:
         """Override of the method used by Pydantic as post-init."""

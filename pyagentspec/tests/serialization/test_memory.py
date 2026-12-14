@@ -4,6 +4,8 @@
 # (LICENSE-APACHE or http://www.apache.org/licenses/LICENSE-2.0) or Universal Permissive License
 # (UPL) 1.0 (LICENSE-UPL or https://oss.oracle.com/licenses/upl), at your option.
 
+import json
+
 import pytest
 from _pytest.fixtures import FixtureRequest
 
@@ -98,30 +100,37 @@ def test_memory_config_round_trip(
     assert serializer.to_yaml(loaded) == serialized
 
 
-@pytest.mark.parametrize("has_explicit_signature", [False, True])
+@pytest.mark.parametrize(
+    "signature, expected_inputs",
+    [
+        pytest.param({}, [], id="omitted"),
+        pytest.param({"inputs": None, "outputs": None}, [], id="none"),
+        pytest.param(
+            {"inputs": [StringProperty(title="query")], "outputs": []},
+            [StringProperty(title="query")],
+            id="explicit",
+        ),
+    ],
+)
 def test_memory_store_tool_spec_round_trips_concrete_schemas(
-    has_explicit_signature: bool,
+    signature: dict[str, list[Property] | None],
+    expected_inputs: list[Property],
 ) -> None:
-    inputs = [StringProperty(title="query")] if has_explicit_signature else []
-    signature = {"inputs": inputs, "outputs": []} if has_explicit_signature else {}
     spec = MemoryStoreToolSpec(name="search", requires_confirmation=True, **signature)
-    assert spec.inputs == inputs
+    assert spec.inputs == expected_inputs
     assert spec.outputs == []
 
     serializer = AgentSpecSerializer()
     serialized = serializer.to_json(spec)
+    config = json.loads(serialized)
+    assert isinstance(config["inputs"], list)
+    assert config["outputs"] == []
     loaded = AgentSpecDeserializer().from_json(serialized)
     assert isinstance(loaded, MemoryStoreToolSpec)
-    assert loaded.inputs == inputs
+    assert loaded.inputs == expected_inputs
     assert loaded.outputs == []
     assert loaded.requires_confirmation is True
     assert serializer.to_dict(loaded) == serializer.to_dict(spec)
-
-
-@pytest.mark.parametrize("field", ["inputs", "outputs"])
-def test_memory_store_tool_spec_rejects_null_schemas(field: str) -> None:
-    with pytest.raises(ValueError, match=rf"{field}\s+Input should be a valid list"):
-        MemoryStoreToolSpec(name="search", **{field: None})
 
 
 @pytest.mark.parametrize("filter_kind", ["default", "empty", "explicit"])

@@ -14,7 +14,6 @@ from typing_extensions import Self
 
 from pyagentspec.component import ComponentWithIO
 from pyagentspec.memory.memorystore import MemoryStore
-from pyagentspec.property import Property
 from pyagentspec.tools.toolbox import ToolBox
 from pyagentspec.validation_helpers import model_validator_with_error_accumulation
 from pyagentspec.versioning import AgentSpecVersionEnum
@@ -27,10 +26,6 @@ class MemoryStoreToolSpec(ComponentWithIO):
     preserve its constraints. Use a string in the tool filter to select an operation by name.
     """
 
-    inputs: List[Property] = Field(default_factory=list)
-    """Input properties of the selected tool. An empty list declares zero inputs."""
-    outputs: List[Property] = Field(default_factory=list)
-    """Output properties of the selected tool. An empty list declares zero outputs."""
     requires_confirmation: bool = False
     """Require confirmation when true, in addition to provider, toolbox, and runtime requirements."""
     min_agentspec_version: SkipJsonSchema[AgentSpecVersionEnum] = Field(

@@ -18,7 +18,7 @@ from pyagentspec.agent import Agent
 from pyagentspec.component import Component
 from pyagentspec.flows.flow import Flow
 from pyagentspec.flows.node import Node
-from pyagentspec.flows.nodes import LlmNode
+from pyagentspec.flows.nodes import LlmNode, StartNode
 from pyagentspec.llms import DbmsVectorChainLlmConfig
 from pyagentspec.llms.llmconfig import LlmConfig
 from pyagentspec.llms.vllmconfig import VllmConfig
@@ -311,13 +311,29 @@ def test_component_schema_generation_works() -> None:
     assert "$defs" in component_json_schema
 
 
+def test_component_with_io_serialization_schema_requires_property_lists() -> None:
+    component = StartNode(name="example", inputs=None)
+    exported = AgentSpecSerializer().to_dict(component)
+    schema = StartNode.model_json_schema(mode="serialization", only_core_components=True)
+    validator = jsonschema.Draft202012Validator(schema)
+    validator.validate(exported)
+    for field in ("inputs", "outputs"):
+        assert exported[field] == []
+        assert not validator.is_valid({**exported, field: None})
+        assert not validator.is_valid(
+            {key: value for key, value in exported.items() if key != field}
+        )
+
+
 def test_component_schema_corresponds_to_agentspec_schema_in_docs() -> None:
     # If this test fails because the Agent Spec json schema was updated, please update the
     # reference json schema displayed in the docs at the path specified below. It should be updated
-    # with the json dump of `Component.model_json_schema(only_core_components=True)`
+    # with the json dump of the serialization schema for the core components.
     agentspec_version = AgentSpecVersionEnum.current_version.value.replace(".", "_")
     agentspec_version_file = f"agentspec_json_spec_{agentspec_version}.json"
-    component_json_schema = Component.model_json_schema(only_core_components=True)
+    component_json_schema = Component.model_json_schema(
+        only_core_components=True, mode="serialization"
+    )
     docs_dir = Path(__file__).parents[2] / "docs" / "pyagentspec" / "source"
     agentspec_spec_json_path = docs_dir / "agentspec" / "json_spec" / agentspec_version_file
     with open(agentspec_spec_json_path, "r") as spec_file:
