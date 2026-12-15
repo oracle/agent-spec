@@ -454,7 +454,7 @@ Toolboxes, when present, augment the set of tools available to the Agent at runt
 discovery/aggregation.
 
 When an Agent consumes multiple ToolBoxes and tools, runtimes MAY merge them into a single tool
-registry, a lookup of available tools by the names the model uses to call them.
+registry (i.e., a lookup of available tools by the names the model uses to call them).
 In case of tool name collisions across different sources:
 
 - The specification recommends optional namespacing (e.g., toolbox_name.tool_name) and leaves
