@@ -4,6 +4,37 @@ import { AgentSpecDeserializer } from "../../src/index.js";
 describe("AgentSpecDeserializer negative tests", () => {
   const deserializer = new AgentSpecDeserializer();
 
+  it.each([false, true])("rejects unsupported tool input bindings (camelCase=%s)", (camelCase) => {
+    const key = (snake: string, camel: string) => camelCase ? camel : snake;
+    const agent = {
+      [key("component_type", "componentType")]: "Agent",
+      [key("agentspec_version", "agentspecVersion")]: "26.4.0",
+      name: "agent",
+      [key("system_prompt", "systemPrompt")]: "{{query}}",
+      [key("llm_config", "llmConfig")]: {
+        [key("component_type", "componentType")]: "OpenAiConfig",
+        name: "llm",
+        [key("model_id", "modelId")]: "test-model",
+      },
+      [key("tool_input_bindings", "toolInputBindings")]: { search: { query: "query" } },
+    };
+    expect(() => deserializer.fromJson(JSON.stringify(agent), { camelCase }))
+      .toThrow("tool_input_bindings is not supported by the TypeScript SDK");
+    expect(deserializer.fromJson(JSON.stringify({
+      ...agent,
+      [key("tool_input_bindings", "toolInputBindings")]: {},
+    }), { camelCase })).toMatchObject({ name: "agent" });
+  });
+
+  it.each(["Agent", "Flow"])("rejects memory attachments on %s", (componentType) => {
+    expect(() => deserializer.fromJson(JSON.stringify({
+      component_type: componentType,
+      agentspec_version: "26.4.0",
+      name: "with-memory",
+      memory: { component_type: `${componentType}MemoryConfig`, name: "memory" },
+    }))).toThrow(`${componentType}.memory is not supported by the TypeScript SDK`);
+  });
+
   describe("missing component_type", () => {
     it("should throw for JSON without component_type", () => {
       expect(() =>

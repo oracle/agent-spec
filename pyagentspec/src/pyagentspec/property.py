@@ -7,7 +7,7 @@
 """This module defines the base class for the definition of inputs and outputs in Components."""
 
 from collections import defaultdict
-from typing import Any, ClassVar, Dict, List, Optional, Set, Union
+from typing import Any, Callable, ClassVar, Dict, List, Optional, Set, Union
 
 from jsonschema.validators import Draft202012Validator
 from pydantic import (
@@ -435,6 +435,27 @@ def json_schemas_have_same_type(
         ):
             return False
     return True
+
+
+def _validate_property_names_and_types(
+    properties: List[Property],
+    expected: List[Property],
+    subset: bool = False,
+    types_match: Callable[[Property, Property], bool] = properties_have_same_type,
+) -> None:
+    """Check that each property has an expected name and a compatible type.
+
+    With ``subset=True``, expected properties may be omitted. The type check receives
+    the supplied property first and the matching expected property second.
+    """
+    actual_by_name = {prop.title: prop for prop in properties}
+    expected_by_name = {prop.title: prop for prop in expected}
+    if not subset and (missing := expected_by_name.keys() - actual_by_name.keys()):
+        raise ValueError(f"Missing properties: {sorted(missing)}.")
+    for name, prop in actual_by_name.items():
+        expected_property = expected_by_name.get(name)
+        if expected_property is None or not types_match(prop, expected_property):
+            raise ValueError(f"Unexpected property or incompatible type for {name!r}.")
 
 
 def property_is_castable_to(property_a: Property, property_b: Property) -> bool:

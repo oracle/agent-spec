@@ -12,6 +12,7 @@ from pyagentspec.flows.edges import ControlFlowEdge, DataFlowEdge
 from pyagentspec.flows.flow import Flow
 from pyagentspec.flows.node import Node
 from pyagentspec.flows.nodes import BranchingNode, EndNode, StartNode
+from pyagentspec.memory import FlowMemoryConfig, MemoryStore
 from pyagentspec.property import Property
 from pyagentspec.serialization import AgentSpecSerializer
 
@@ -27,6 +28,7 @@ class FlowBuilder:
         self.nodes: dict[str, Node] = {}
         self.control_flow_connections: list[ControlFlowEdge] = []
         self.data_flow_connections: list[DataFlowEdge] = []
+        self._memory: FlowMemoryConfig | MemoryStore | None = None
         self._conditional_edge_counter = 1
         self._end_node_counter = 1
 
@@ -43,6 +45,15 @@ class FlowBuilder:
         if name in self.nodes:
             raise ValueError(f"Node with name '{name}' already exists")
         self.nodes[name] = node
+        return self
+
+    def with_memory(self, memory: FlowMemoryConfig | MemoryStore) -> "FlowBuilder":
+        """Pass the supplied memory store or configuration to the flow when built.
+
+        Include the attachment's inputs on the start node. Declare any memory outputs the
+        flow uses explicitly in the start node's outputs.
+        """
+        self._memory = memory
         return self
 
     def add_edge(
@@ -362,6 +373,7 @@ class FlowBuilder:
             nodes=list(self.nodes.values()),
             control_flow_connections=self.control_flow_connections,
             data_flow_connections=self.data_flow_connections,
+            memory=self._memory,
         )
 
     def build_spec(

@@ -13,21 +13,21 @@ from typing_extensions import Self
 from pyagentspec.flows.node import Node
 from pyagentspec.property import Property
 from pyagentspec.validation_helpers import model_validator_with_error_accumulation
+from pyagentspec.versioning import AgentSpecVersionEnum
 
 
 class StartNode(Node):
     """Start nodes denote the start of the execution of a flow.
 
     - **Inputs**
-        The list of inputs that should be the inputs of the flow. If both input and output
-        properties are specified they must be an exact match
+        The list of inputs that should be the inputs of the flow.
 
         If None is given, ``pyagentspec`` copies the outputs provided, if any. Otherwise, no input is exposed.
     - **Outputs**
-        The list of outputs of the step. If both input and output properties are specified they
-        must be an exact match
+        All inputs forwarded unchanged, optionally with a subset of the outputs supplied by
+        the flow's memory configuration. Data flow edges can use these outputs.
 
-        If None is given, ``pyagentspec`` copies the inputs provided, if any. Otherwise, no output is exposed.
+        If None is given, ``pyagentspec`` forwards the inputs. Declare memory outputs explicitly.
     - **Branches**
         One, the default next.
 
@@ -81,16 +81,23 @@ class StartNode(Node):
     """
 
     @model_validator_with_error_accumulation
-    def _validate_inputs_and_outputs_are_equal(self) -> Self:
-        """Perform additional validation and set automatically the values of some fields."""
-        if self.inputs and self.outputs and self.inputs != self.outputs:
-            raise ValueError(
-                "If both inputs and outputs are specified for a StartNode, they must be equal."
-            )
+    def _validate_outputs_forward_inputs(self) -> Self:
+        """Require a matching output with the same JSON Schema for each input."""
+        outputs = {prop.title: prop for prop in self.outputs or []}
+        # The name locates the output. Property equality compares the full JSON Schema.
+        if any(outputs.get(prop.title) != prop for prop in self.inputs or []):
+            raise ValueError("StartNode outputs must include all inputs unchanged.")
         return self
 
     def _get_inferred_inputs(self) -> List[Property]:
-        return self.inputs or self.outputs or []
+        return self.inputs if self.inputs is not None else self.outputs or []
 
     def _get_inferred_outputs(self) -> List[Property]:
-        return self.outputs or self.inputs or []
+        return self.outputs if self.outputs is not None else self.inputs or []
+
+    def _infer_min_agentspec_version_from_configuration(self) -> AgentSpecVersionEnum:
+        """Preserve input and output list equality for older Agent Spec versions."""
+        version = super()._infer_min_agentspec_version_from_configuration()
+        if self.inputs is not None and self.outputs is not None and self.inputs != self.outputs:
+            version = max(version, AgentSpecVersionEnum.v26_4_0)
+        return version

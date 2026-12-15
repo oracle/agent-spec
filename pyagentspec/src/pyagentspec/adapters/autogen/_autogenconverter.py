@@ -311,6 +311,12 @@ class AgentSpecToAutogenConverter:
         tool_registry: Dict[str, AutoGenTool],
         converted_components: Optional[Dict[str, Any]] = None,
     ) -> AutogenAssistantAgent:
+        if agentspec_agent.memory is not None:
+            self.convert(agentspec_agent.memory, tool_registry, converted_components)
+        if agentspec_agent.tool_input_bindings:
+            raise NotImplementedError(
+                f"tool_input_bindings are not supported for Agent {agentspec_agent.name!r}."
+            )
         return AutogenAssistantAgent(
             # We interpret the name as the `name` of the agent in Autogen agent,
             # the system prompt as the `system_message`

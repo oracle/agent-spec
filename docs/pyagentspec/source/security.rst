@@ -23,7 +23,7 @@ Considerations regarding prompt templates
 -----------------------------------------
 
 Prompt templates can combine trusted instructions with runtime values.
-When a placeholder in a system prompt or other instruction-bearing prompt is filled from end-user input, tool output, retrieved documents, MCP responses, or other untrusted sources, the model may interpret the substituted text as instructions rather than data.
+When a placeholder in a system prompt or other instruction-bearing prompt is filled from end-user input, tool output, retrieved documents, MCP responses, memory-store outputs, or other untrusted sources, the model may interpret the substituted text as instructions rather than data.
 
 Use placeholders in system prompts only for trusted configuration values.
 Avoid inserting user-provided, tool-derived, RAG, or MCP output directly into system prompts.
@@ -490,6 +490,55 @@ Summary Recommendations
 - Avoid interactive steps (like user input requests, client tools, confirmations) and uncontrolled state modifications in parallel branches.
 - Always validate that downstream infrastructure can handle the degree of parallelism configured.
 - Perform security and correctness reviews of all flows containing parallel nodes to identify unintended side effects or race conditions.
+
+.. _securitymemory:
+
+Considerations regarding memory stores and persisted conversations
+------------------------------------------------------------------
+
+An agent or flow with ``auto_sync`` enabled can persist recorded messages even
+when its tool filter is empty. Recorded messages, stored memories, metadata,
+and retrieval results can contain personal data, tool output, and secrets
+shared during a conversation.
+
+* **Authorize every operation.** Scope properties identify a storage namespace.
+  Resolve authorization-sensitive scope values from authenticated server context,
+  or validate them against that context before every operation. Enforce isolation
+  in both the runtime and the memory provider. For operations that take a record
+  identifier, verify that the record belongs to an authorized scope. Apply the
+  same check to values injected through scope and tool input bindings. Keep
+  scope property schemas self-contained so the runtime can validate them locally.
+  Enforce provider constraints on scope-sensitive tool inputs, including Oracle
+  search's required true value for ``exact_user_match``.
+* **Review tool exposure.** Select only the operations needed for the task and
+  review the provider's default tools. Search, write, update, delete, and profile
+  administration can require different permissions. Require authorization as well
+  as confirmation for destructive operations.
+* **Treat memory outputs as untrusted prompt data.** Memory-derived values can
+  carry indirect prompt injection from prior messages, tool results, or retrieved
+  data. Keep them separate from instructions where possible, delimit them as data,
+  and apply filtering and size limits. Keep authorization and tool policy under
+  runtime control.
+* **Control recording and retention.** Decide what messages may be stored, for
+  what purpose, and for how long. Define how to delete records and backups and
+  audit access. A parent and nested component can record overlapping messages
+  when sharing a conversation. Authorize both storage paths.
+* **Protect remote dependencies.** Databases, embedding services, and LLMs can
+  receive conversation or memory data. Review their transport security, egress
+  policies, credentials, and data residency. Use sensitive-field references or
+  runtime credential injection and keep secrets out of provider option mappings.
+* **Bound resource use.** Recording can trigger a storage write, extraction,
+  embedding, or summarization after each append. Set message-size limits,
+  storage quotas, rate and concurrency limits, bounded search results, timeouts,
+  and retry policies. Prompt-time limits do not bound persisted message size
+  or retention.
+* **Review serialized store settings.** Validate the provider and its options
+  before deploying a configuration. Restrict options that create, replace,
+  migrate, or delete storage.
+
+Runtimes and providers define the operational policies for authorization,
+retention, deletion propagation, encryption, auditing, and quotas.
+
 
 Other Security Concerns
 -----------------------

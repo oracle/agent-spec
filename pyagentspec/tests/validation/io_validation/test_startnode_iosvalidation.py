@@ -7,9 +7,7 @@
 import pytest
 
 from pyagentspec.flows.nodes.startnode import StartNode
-from pyagentspec.property import (
-    Property,
-)
+from pyagentspec.property import IntegerProperty, Property, StringProperty
 
 
 def test_start_node_can_be_defined_with_inputs() -> None:
@@ -37,16 +35,20 @@ def test_start_node_can_be_defined_with_both_inputs_and_outputs() -> None:
     assert start_node
 
 
-def test_start_node_raises_when_defined_with_incompatible_ios() -> None:
+@pytest.mark.parametrize(
+    "second_output",
+    [StringProperty(title="not_property_2"), IntegerProperty(title="property_2")],
+    ids=["missing_name", "different_type"],
+)
+def test_start_node_raises_when_defined_with_incompatible_ios(second_output: Property) -> None:
     property_1 = Property(json_schema={"title": "property_1"})
-    property_2 = Property(json_schema={"title": "property_2"})
-    not_property_2 = Property(json_schema={"title": "not_property_2"})
+    property_2 = StringProperty(title="property_2")
     with pytest.raises(
         ValueError,
-        match="If both inputs and outputs are specified for a StartNode, they must be equal",
+        match="StartNode outputs must include all inputs unchanged",
     ):
         StartNode(
             name="test_start_node",
             inputs=[property_1, property_2],
-            outputs=[property_1, not_property_2],
+            outputs=[property_1, second_output],
         )

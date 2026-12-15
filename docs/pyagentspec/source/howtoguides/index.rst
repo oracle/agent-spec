@@ -63,6 +63,7 @@ These guides demonstrate how to configure components in Agent Spec.
    Specify the Generation Configuration when Using LLMs <howto_generation_config>
    How to Use Disaggregated Config <howto_disaggregated_config>
    How to Use Datastores <howto_datastores>
+   Configure Memory for Agents and Flows <howto_memory>
    How to Use Summarization Transforms <howto_summarization_transforms>
 
 

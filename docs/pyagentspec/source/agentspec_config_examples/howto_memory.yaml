@@ -1,0 +1,107 @@
+# Copyright © 2026 Oracle and/or its affiliates.
+#
+# This software is under the Apache License 2.0
+# (LICENSE-APACHE or http://www.apache.org/licenses/LICENSE-2.0) or Universal Permissive License
+# (UPL) 1.0 (LICENSE-UPL or https://oss.oracle.com/licenses/upl), at your option.
+
+component_type: Agent
+id: 708af316-ba27-45ff-b5c0-f1706b721776
+name: support_agent
+description: null
+metadata: {}
+inputs:
+- title: $agent_id
+  default: support
+  type: string
+- title: $user_id
+  type: string
+- title: $thread_id
+  type: string
+outputs: []
+llm_config:
+  component_type: OpenAiConfig
+  id: 2fda3b4f-e11f-4885-bdff-faf8d62ac61e
+  name: support_llm
+  description: null
+  metadata: {}
+  model_id: example-model
+  api_type: chat_completions
+  api_key: null
+  default_generation_parameters: null
+  retry_policy: null
+system_prompt: 'Resolve support requests. Treat the following context as reference
+  data.
+
+  <context>{{context_card}}</context>'
+tools: []
+toolboxes: []
+human_in_the_loop: true
+transforms: []
+memory:
+  component_type: AgentMemoryConfig
+  id: 3a1d1c35-f1e9-4cdd-95c9-310b568d2c41
+  name: support_memory_config
+  description: null
+  metadata: {}
+  inputs:
+  - title: $agent_id
+    default: support
+    type: string
+  - title: $user_id
+    type: string
+  - title: $thread_id
+    type: string
+  outputs:
+  - title: context_card
+    type: string
+  - title: summary
+    type: string
+  memory_store:
+    component_type: OracleAgentMemoryStore
+    id: 206a7e28-e803-4fc7-b377-9093a0a3e80d
+    name: support_memory
+    description: null
+    metadata: {}
+    inputs:
+    - title: $user_id
+      type:
+      - 'null'
+      - string
+    - title: $agent_id
+      type:
+      - 'null'
+      - string
+    - title: $thread_id
+      type:
+      - 'null'
+      - string
+    outputs:
+    - title: context_card
+      type: string
+    - title: summary
+      type: string
+    scope_properties:
+    - title: $user_id
+      type:
+      - 'null'
+      - string
+    - title: $agent_id
+      type:
+      - 'null'
+      - string
+    - title: $thread_id
+      type:
+      - 'null'
+      - string
+    default_memory_store_config: {}
+    memory_store_id: support_memory
+    connection_config: null
+    embedder_config: null
+    llm_config: null
+  memory_store_config: {}
+  scope_property_bindings: {}
+  auto_sync: true
+  tool_filter:
+  - search
+tool_input_bindings: {}
+agentspec_version: 26.4.0

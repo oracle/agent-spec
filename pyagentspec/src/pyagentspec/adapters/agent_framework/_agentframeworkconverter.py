@@ -289,6 +289,12 @@ class AgentSpecToAgentFrameworkConverter:
         tool_registry: dict[str, AgentFrameworkTool],
         converted_components: dict[str, AgentFrameworkComponent],
     ) -> AgentFrameworkComponent:
+        if agent.memory is not None:
+            self.convert(agent.memory, tool_registry, converted_components)
+        if agent.tool_input_bindings:
+            raise NotImplementedError(
+                f"tool_input_bindings are not supported for Agent {agent.name!r}."
+            )
         generation_parameters = (
             agent.llm_config.default_generation_parameters or LlmGenerationConfig()
         )

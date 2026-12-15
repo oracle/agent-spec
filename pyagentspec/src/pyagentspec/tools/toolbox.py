@@ -6,7 +6,9 @@
 
 """This module defines the base class for toolboxes."""
 
-from pyagentspec.component import Component
+from typing import Optional
+
+from pyagentspec.component import Component, ComponentWithIO
 from pyagentspec.versioning import AgentSpecVersionEnum
 
 
@@ -15,6 +17,14 @@ class ToolBox(Component, abstract=True):
 
     requires_confirmation: bool = False
     """Flag to make tool require user confirmation before execution. If set to True, should ask for confirmation for all tools in the ToolBox."""
+
+    def get_tool_spec(self, name: str) -> Optional[ComponentWithIO]:
+        """Look up the declared inputs and outputs of an exposed tool during SDK construction.
+
+        Return ``None`` if the toolbox does not expose the tool or its signature is unknown
+        at construction time. The lookup uses definitions available to the SDK.
+        """
+        return None
 
     def _versioned_model_fields_to_exclude(
         self, agentspec_version: AgentSpecVersionEnum
@@ -30,5 +40,7 @@ class ToolBox(Component, abstract=True):
         if self.requires_confirmation:
             # If the toolbox has requires confirmation flag set, then we need to use the new AgentSpec version
             # If not, the old version will work as it was the de-facto
-            current_object_min_version = AgentSpecVersionEnum.v26_1_2
+            current_object_min_version = max(
+                current_object_min_version, AgentSpecVersionEnum.v26_1_2
+            )
         return max(current_object_min_version, parent_min_version)

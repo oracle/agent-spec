@@ -387,6 +387,15 @@ class AgentSpecToLangGraphConverter:
         config: RunnableConfig,
         middleware: List[Any],
     ) -> CompiledStateGraph[Any, Any, Any, Any]:
+        # Resolve the attachment before compiling a graph whose start outputs depend on it.
+        if flow.memory is not None:
+            self.convert(
+                flow.memory,
+                tool_registry=tool_registry,
+                converted_components=converted_components,
+                checkpointer=checkpointer,
+                config=config,
+            )
         graph_builder = StateGraph(
             FlowStateSchema,
             input_schema=FlowInputSchema,
@@ -713,6 +722,22 @@ class AgentSpecToLangGraphConverter:
     ) -> "NodeExecutor":
         from pyagentspec.adapters.langgraph._managerworkers_node import ManagerWorkersNodeExecutor
         from pyagentspec.adapters.langgraph._node_execution import AgentNodeExecutor
+
+        # The executor builds the agent with a rendered prompt. Convert the
+        # attached configuration now, while assembling the node.
+        if isinstance(agent_node.agent, AgentSpecAgent):
+            if agent_node.agent.memory is not None:
+                self.convert(
+                    agent_node.agent.memory,
+                    tool_registry=tool_registry,
+                    converted_components=converted_components,
+                    checkpointer=checkpointer,
+                    config=config,
+                )
+            if agent_node.agent.tool_input_bindings:
+                raise NotImplementedError(
+                    f"tool_input_bindings are not supported for Agent {agent_node.agent.name!r}."
+                )
 
         executor_class = (
             ManagerWorkersNodeExecutor
@@ -1198,6 +1223,18 @@ class AgentSpecToLangGraphConverter:
         middleware: List[Any],
         additional_langgraph_tools: Optional[List[LangGraphTool]] = None,
     ) -> CompiledStateGraph[Any, Any, Any, Any]:
+        if agent.memory is not None:
+            self.convert(
+                agent.memory,
+                tool_registry=tool_registry,
+                converted_components=converted_components,
+                checkpointer=checkpointer,
+                config=config,
+            )
+        if agent.tool_input_bindings:
+            raise NotImplementedError(
+                f"tool_input_bindings are not supported for Agent {agent.name!r}."
+            )
         model = self.convert(
             llm_config,
             tool_registry=tool_registry,

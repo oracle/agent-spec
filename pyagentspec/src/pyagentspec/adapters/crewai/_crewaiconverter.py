@@ -8,7 +8,9 @@ from typing import Any, Dict, List, Optional, cast
 
 from pyagentspec import Component as AgentSpecComponent
 from pyagentspec.adapters._tools_common import _create_remote_tool_func
-from pyagentspec.adapters._utils import create_pydantic_model_from_properties
+from pyagentspec.adapters._utils import (
+    create_pydantic_model_from_properties,
+)
 from pyagentspec.adapters.crewai._node_execution import NodeExecutor
 from pyagentspec.adapters.crewai._types import (
     ControlFlow,
@@ -84,63 +86,68 @@ class AgentSpecToCrewAIConverter:
         is_root_call = self._is_root_call
         self._is_root_call = False
 
-        if agentspec_component.id not in converted_components:
-            # If we did not find the object, we create it, and we record it in the referenced_objects registry
-            crewai_component: Any
-            if isinstance(agentspec_component, AgentSpecLlmConfig):
-                crewai_component = self._llm_convert_to_crewai(
-                    agentspec_component, tool_registry, converted_components
-                )
-            elif isinstance(agentspec_component, AgentSpecAgent):
-                crewai_component = self._agent_convert_to_crewai(
-                    agentspec_component, tool_registry, converted_components
-                )
-            elif isinstance(agentspec_component, AgentSpecTool):
-                crewai_component = self._tool_convert_to_crewai(
-                    agentspec_component, tool_registry, converted_components
-                )
-            elif isinstance(agentspec_component, AgentSpecClientTransport):
-                crewai_component = self._client_transport_convert_to_crewai(
-                    agentspec_component, tool_registry, converted_components
-                )
-            elif isinstance(agentspec_component, AgentSpecFlow):
-                crewai_component = self._flow_convert_to_crewai(
-                    agentspec_component, tool_registry, converted_components
-                )
-            elif isinstance(agentspec_component, AgentSpecNode):
-                crewai_component = self._node_convert_to_crewai(
-                    agentspec_component, tool_registry, converted_components
-                )
-            elif isinstance(agentspec_component, AgentSpecComponent):
-                raise NotImplementedError(
-                    f"The AgentSpec Component type '{agentspec_component.__class__.__name__}' is not yet supported "
-                    f"for conversion. Please contact the AgentSpec team."
-                )
-            else:
-                raise TypeError(
-                    f"Expected object of type 'pyagentspec.component.Component',"
-                    f" but got {type(agentspec_component)} instead"
-                )
-            converted_components[agentspec_component.id] = crewai_component
+        try:
+            if agentspec_component.id not in converted_components:
+                # If we did not find the object, we create it, and we record it in the referenced_objects registry
+                crewai_component: Any
+                if isinstance(agentspec_component, AgentSpecLlmConfig):
+                    crewai_component = self._llm_convert_to_crewai(
+                        agentspec_component, tool_registry, converted_components
+                    )
+                elif isinstance(agentspec_component, AgentSpecAgent):
+                    crewai_component = self._agent_convert_to_crewai(
+                        agentspec_component, tool_registry, converted_components
+                    )
+                elif isinstance(agentspec_component, AgentSpecTool):
+                    crewai_component = self._tool_convert_to_crewai(
+                        agentspec_component, tool_registry, converted_components
+                    )
+                elif isinstance(agentspec_component, AgentSpecClientTransport):
+                    crewai_component = self._client_transport_convert_to_crewai(
+                        agentspec_component, tool_registry, converted_components
+                    )
+                elif isinstance(agentspec_component, AgentSpecFlow):
+                    crewai_component = self._flow_convert_to_crewai(
+                        agentspec_component, tool_registry, converted_components
+                    )
+                elif isinstance(agentspec_component, AgentSpecNode):
+                    crewai_component = self._node_convert_to_crewai(
+                        agentspec_component, tool_registry, converted_components
+                    )
+                elif isinstance(agentspec_component, AgentSpecComponent):
+                    raise NotImplementedError(
+                        f"The AgentSpec Component type '{agentspec_component.__class__.__name__}' is not yet supported "
+                        f"for conversion. Please contact the AgentSpec team."
+                    )
+                else:
+                    raise TypeError(
+                        f"Expected object of type 'pyagentspec.component.Component',"
+                        f" but got {type(agentspec_component)} instead"
+                    )
+                converted_components[agentspec_component.id] = crewai_component
 
-        converted_crewai_component = converted_components[agentspec_component.id]
-        self._obj_id_to_agentspec_component[id(converted_crewai_component)] = agentspec_component
-
-        if (
-            is_root_call
-            and self.enable_agentspec_tracing
-            and isinstance(converted_crewai_component, CrewAIAgentWithTracing)
-        ):
-            # If the root component is an agent to which we can attach an agent spec listener,
-            # we monkey patch the root CrewAI component to attach the event listener for Agent Spec
-            from pyagentspec.adapters.crewai.tracing import AgentSpecEventListener
-
-            converted_crewai_component._agentspec_event_listener = AgentSpecEventListener(
-                agentspec_components=self._obj_id_to_agentspec_component
+            converted_crewai_component = converted_components[agentspec_component.id]
+            self._obj_id_to_agentspec_component[id(converted_crewai_component)] = (
+                agentspec_component
             )
 
-        self._is_root_call = is_root_call
-        return converted_crewai_component
+            if (
+                is_root_call
+                and self.enable_agentspec_tracing
+                and isinstance(converted_crewai_component, CrewAIAgentWithTracing)
+            ):
+                # If the root component is an agent to which we can attach an agent spec listener,
+                # we monkey patch the root CrewAI component to attach the event listener for Agent Spec
+                from pyagentspec.adapters.crewai.tracing import AgentSpecEventListener
+
+                converted_crewai_component._agentspec_event_listener = AgentSpecEventListener(
+                    agentspec_components=self._obj_id_to_agentspec_component
+                )
+
+            return converted_crewai_component
+        finally:
+            # A failed child conversion must leave the converter ready for a new root.
+            self._is_root_call = is_root_call
 
     def _flow_convert_to_crewai(
         self,
@@ -148,6 +155,9 @@ class AgentSpecToCrewAIConverter:
         tool_registry: Dict[str, CrewAIServerToolType],
         converted_components: Dict[str, Any],
     ) -> CrewAIFlow[FlowState]:
+
+        if flow.memory is not None:
+            self.convert(flow.memory, tool_registry, converted_components)
 
         node_executors: Dict[str, NodeExecutor] = {
             node.id: self.convert(
@@ -477,6 +487,12 @@ class AgentSpecToCrewAIConverter:
         tool_registry: Dict[str, CrewAIServerToolType],
         converted_components: Optional[Dict[str, Any]] = None,
     ) -> CrewAIAgent:
+        if agentspec_agent.memory is not None:
+            self.convert(agentspec_agent.memory, tool_registry, converted_components)
+        if agentspec_agent.tool_input_bindings:
+            raise NotImplementedError(
+                f"tool_input_bindings are not supported for Agent {agentspec_agent.name!r}."
+            )
         crewai_agent = CrewAIAgentWithTracing(
             # We interpret the name as the `role` of the agent in CrewAI,
             # the description as the `backstory`, and the system prompt as the `goal`, as they are all required

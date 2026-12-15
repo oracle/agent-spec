@@ -8,21 +8,153 @@ import threading
 from typing import Dict, List, Literal, Optional, Set
 
 import pytest
+from _pytest.fixtures import FixtureRequest
 
 from pyagentspec.agent import Agent
 from pyagentspec.flows.edges import ControlFlowEdge, DataFlowEdge
 from pyagentspec.flows.flow import Flow
+from pyagentspec.flows.flowbuilder import FlowBuilder
 from pyagentspec.flows.nodes import AgentNode, BranchingNode, FlowNode, ToolNode
 from pyagentspec.flows.nodes.endnode import EndNode
 from pyagentspec.flows.nodes.llmnode import LlmNode
 from pyagentspec.flows.nodes.startnode import StartNode
 from pyagentspec.llms.vllmconfig import VllmConfig
+from pyagentspec.memory import FlowMemoryConfig, OracleAgentMemoryStore
 from pyagentspec.property import StringProperty
 from pyagentspec.serialization import AgentSpecDeserializer, AgentSpecSerializer
 from pyagentspec.tools import ClientTool
+from pyagentspec.versioning import AgentSpecVersionEnum
 
 from ..conftest import read_agentspec_config_file
 from .conftest import assert_serialized_representations_are_equal
+
+
+@pytest.fixture(params=[Flow, StartNode], ids=["flow", "start_node"])
+def flow_component_with_memory(request: FixtureRequest) -> Flow | StartNode:
+    if request.param is StartNode:
+        return StartNode(
+            name="start node with a memory output",
+            inputs=[],
+            outputs=[StringProperty(title="context_card")],
+        )
+
+    store = OracleAgentMemoryStore(name="memory store", memory_store_id="memory_store")
+    memory = FlowMemoryConfig(name="flow memory", memory_store=store, outputs=[])
+    return (
+        FlowBuilder()
+        .with_memory(memory)
+        .add_sequence([StartNode(name="start", inputs=store.inputs), EndNode(name="end")])
+        .build(name="flow with memory")
+    )
+
+
+def test_serializing_flow_component_with_memory_and_unsupported_version_raises(
+    flow_component_with_memory: Flow | StartNode,
+) -> None:
+    assert flow_component_with_memory.min_agentspec_version == AgentSpecVersionEnum.v26_4_0
+    with pytest.raises(ValueError, match="Invalid agentspec_version:.*minimum allowed version"):
+        AgentSpecSerializer().to_dict(
+            flow_component_with_memory, agentspec_version=AgentSpecVersionEnum.v26_3_1
+        )
+
+
+def test_deserializing_flow_component_with_memory_and_unsupported_version_raises(
+    flow_component_with_memory: Flow | StartNode,
+) -> None:
+    config = AgentSpecSerializer().to_dict(
+        flow_component_with_memory, agentspec_version=AgentSpecVersionEnum.v26_4_0
+    )
+    deserializer = AgentSpecDeserializer()
+    assert type(deserializer.from_dict(config)) is type(flow_component_with_memory)
+
+    config["agentspec_version"] = AgentSpecVersionEnum.v26_3_1.value
+    with pytest.raises(ValueError, match="Invalid agentspec_version:.*minimum allowed version"):
+        deserializer.from_dict(config)
+
+
+def test_flow_preserves_a_direct_memory_store_round_trip() -> None:
+    store = OracleAgentMemoryStore(name="memory store", memory_store_id="memory_store")
+    start = StartNode(name="start", inputs=store.inputs)
+    end = EndNode(name="end")
+    edge = ControlFlowEdge(name="start to end", from_node=start, to_node=end)
+    flow = Flow(
+        name="flow with memory",
+        start_node=start,
+        nodes=[start, end],
+        control_flow_connections=[edge],
+        memory=store,
+    )
+    assert flow.memory == store
+    assert flow.start_node == start
+    assert flow.start_node.outputs == store.inputs
+
+    serializer = AgentSpecSerializer()
+    config = serializer.to_dict(flow)
+    deserializer = AgentSpecDeserializer()
+    restored = deserializer.from_dict(config)
+    assert isinstance(restored, Flow)
+    assert isinstance(restored.memory, OracleAgentMemoryStore)
+    assert restored.memory == store
+    assert restored.start_node.outputs == flow.start_node.outputs
+    assert serializer.to_dict(restored) == config
+
+    config["agentspec_version"] = AgentSpecVersionEnum.v26_3_1.value
+    with pytest.raises(ValueError, match="Invalid agentspec_version:.*minimum allowed version"):
+        deserializer.from_dict(config)
+
+
+@pytest.mark.parametrize("memory_output_count", [0, 1], ids=["no_memory_outputs", "subset"])
+@pytest.mark.parametrize("reverse", [False, True], ids=["in_input_order", "reordered"])
+def test_flow_preserves_explicit_start_node_outputs(
+    memory_output_count: int, reverse: bool
+) -> None:
+    store = OracleAgentMemoryStore(name="memory store", memory_store_id="memory_store")
+    outputs = [*store.inputs, *store.outputs[:memory_output_count]]
+    if reverse:
+        outputs.reverse()
+    start = StartNode(name="start", inputs=store.inputs, outputs=outputs)
+    output = outputs[-1]
+    end = EndNode(name="end", outputs=[output])
+    flow = (
+        FlowBuilder()
+        .with_memory(store)
+        .add_sequence([start, end])
+        .add_data_edge(start, end, output.title)
+        .build()
+    )
+    assert flow.memory == store
+    assert flow.start_node == start
+    assert flow.start_node.outputs == outputs
+
+    serializer = AgentSpecSerializer()
+    config = serializer.to_dict(flow)
+    restored = AgentSpecDeserializer().from_dict(config)
+    assert isinstance(restored, Flow)
+    assert restored.start_node.outputs == outputs
+    assert serializer.to_dict(restored) == config
+
+
+def test_start_node_with_matching_inputs_and_outputs_round_trips_before_26_4() -> None:
+    properties = [StringProperty(title="query")]
+    start = StartNode(name="start", inputs=properties, outputs=properties)
+    config = AgentSpecSerializer().to_dict(start, agentspec_version=AgentSpecVersionEnum.v26_3_1)
+    restored = AgentSpecDeserializer().from_dict(config)
+    assert isinstance(restored, StartNode)
+    assert restored.inputs == restored.outputs == properties
+
+
+def test_start_node_requires_identically_ordered_outputs_before_26_4() -> None:
+    inputs = [StringProperty(title="query"), StringProperty(title="language")]
+    start = StartNode(name="start", inputs=inputs, outputs=inputs[::-1])
+    version = AgentSpecVersionEnum.v26_3_1
+    serializer = AgentSpecSerializer()
+    with pytest.raises(ValueError, match="Invalid agentspec_version:.*minimum allowed version"):
+        serializer.to_dict(start, agentspec_version=version)
+
+    config = serializer.to_dict(start)
+    config["agentspec_version"] = version.value
+    with pytest.raises(ValueError, match="Invalid agentspec_version:.*minimum allowed version"):
+        AgentSpecDeserializer().from_dict(config)
 
 
 def timeout(

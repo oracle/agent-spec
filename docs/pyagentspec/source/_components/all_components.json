@@ -96,6 +96,28 @@
         ]
     },
     {
+        "name": "Memory",
+        "path": "memory",
+        "classes": [
+            {"path": "pyagentspec.memory.MemoryStore"},
+            {"path": "pyagentspec.memory.OracleAgentMemoryStore"},
+            {"path": "pyagentspec.memory.MemoryConfig"},
+            {"path": "pyagentspec.memory.AgentMemoryConfig"},
+            {"path": "pyagentspec.memory.FlowMemoryConfig"},
+            {"path": "pyagentspec.memory.MemoryStoreToolBox"},
+            {"path": "pyagentspec.memory.MemoryStoreToolSpec"}
+        ]
+    },
+    {
+        "name": "Embedders",
+        "path": "embedders",
+        "classes": [
+            {"path": "pyagentspec.embedders.EmbedderConfig"},
+            {"path": "pyagentspec.embedders.RemoteEmbedder"},
+            {"path": "pyagentspec.embedders.OciGenAiEmbedder"}
+        ]
+    },
+    {
         "name": "LLMs",
         "path": "llmmodels",
         "classes": [
@@ -201,6 +223,7 @@
                 "path": "pyagentspec.tools.toolbox.ToolBox",
                 "name": "pyagentspec.tools.ToolBox"
             },
+            {"path": "pyagentspec.tools.ToolFromToolBox"},
             {
                 "path": "pyagentspec.mcp.tools.MCPToolSpec",
                 "name": "pyagentspec.mcp.MCPToolSpec"
